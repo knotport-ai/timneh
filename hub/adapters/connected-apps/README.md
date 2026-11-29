@@ -15,6 +15,36 @@ Keep the credential files and selection file in a private directory on
 the collector device. The source settings store the selection file path.
 Linger reads the credentials locally.
 
+## Set up with your agent
+
+After installing Linger, ask your agent on the collector device, for
+example: “Set up Linger for Gmail.” The agent first reports what each chosen
+app still needs, then takes you through the missing steps. The same steps
+run from a terminal:
+
+```sh
+timneh collect linger status
+timneh collect linger setup --app gmail --gmail-label INBOX
+timneh collect linger setup --google-client /path/to/private/gmail-client.json
+timneh collect linger setup --profile Mail --yes
+```
+
+`status` names, for each app, whether its resources are chosen and whether
+each credential file is present and usable, whether collection is approved
+and into which profile, and the last run with its records. With `--verify`
+it also asks Google whether each saved Google sign-in still works; no mail is
+read. `setup` writes the selection file, signs in to Google for Gmail in your
+browser with your own OAuth client, saves the authorized-user credential in
+the collector's private folder (`collector/linger/` in the CLI configuration
+directory, each file readable by you only), and approves the source with the
+device's confirmation. It continues where an earlier run stopped. The Hub in
+Workbench shows the same state for each device. Apps other than Gmail keep
+the manual steps below.
+
+Linger answers the adapter `ready` call with this report. It reads the
+selection and the shape of each credential file and returns states and
+resource names only, never resource IDs, paths or credential values.
+
 ## Supported apps
 
 Each entry in the selection reads one resource.
@@ -43,12 +73,18 @@ Each entry in the selection reads one resource.
 
 ## Gmail
 
-Enable the Gmail API for your Google project and create a desktop OAuth
-client. Authorize your mailbox with offline access and the
+Enable the Gmail API for your Google project, configure its OAuth consent
+screen, and create an OAuth client of type Desktop app. Download its JSON
+file to a private directory on the collector device. The guided setup above
+authorizes your mailbox with it: your browser opens Google's sign-in page,
+you sign in and allow read-only access, and the setup saves the credential.
+
+To authorize by hand instead, use offline access and the
 `https://www.googleapis.com/auth/gmail.readonly` scope. The credential
 file is an authorized-user JSON object with `type` set to
 `authorized_user` and the fields `client_id`, `client_secret`, and
-`refresh_token`.
+`refresh_token`. `timneh collect linger setup --google-credential FILE`
+takes such a file, if only you can read it.
 
 If you already have the Google Cloud CLI, you can generate the credential
 file with your OAuth client JSON. Use a dedicated directory for this
@@ -204,3 +240,8 @@ timneh collect run --source SOURCE_ID --once
 Collection stores a copy. Later source deletions, Gmail label removals,
 and Slack edits do not automatically remove or revise previously collected
 records. The source's Timneh retention policy applies to its copies.
+
+When a resource cannot be read, the collection error names the resource and
+its app, such as `inbox (gmail)`. When Google no longer accepts a saved Gmail
+sign-in, the error says so; sign in again with
+`timneh collect linger setup --sign-in`.

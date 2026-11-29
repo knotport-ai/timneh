@@ -10,7 +10,10 @@ use timneh_adapter_kit::{Error, Record, Role, Sensitivity, StartedBy, Thread, ha
 use crate::{Batch, credentials, http};
 
 const API: &str = "https://gmail.googleapis.com/gmail/v1/users/me";
-const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
+pub(crate) const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
+/// What a collection error says when Google no longer accepts the saved
+/// sign-in. The owner fixes it by signing in again.
+pub(crate) const SIGN_IN_EXPIRED: &str = "Gmail sign-in expired or was revoked; sign in again";
 const PAGE_SIZE: &str = "25";
 const STEP_SIZE: usize = 25;
 const MAX_RETRIES: u32 = 4;
@@ -129,7 +132,12 @@ impl Api {
                 ("refresh_token", field("refresh_token")),
             ],
         )
-        .map_err(source_error)?;
+        .map_err(|error| match error.status {
+            // Google answers an expired, revoked or foreign refresh token
+            // with 400 and an unknown or deleted client with 401.
+            Some(400 | 401) => Error::config(SIGN_IN_EXPIRED),
+            _ => source_error(error),
+        })?;
         let access_token = string(&response, "access_token")
             .ok_or_else(malformed)?
             .to_owned();
