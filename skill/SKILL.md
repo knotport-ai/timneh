@@ -45,6 +45,7 @@ stdin as described in the cloud sessions guide.
 | Save durable context from the current chat or a selected session | [Session context](playbooks/session-context.md) |
 | Browse knowledge, profiles or threads, or erase a specific record | [Catalog](playbooks/catalog.md) |
 | Check, set up or change collection and its sources | [Collecting](playbooks/collecting.md) |
+| Set up Linger, collect Gmail or another connected app, or find why Linger is not collecting | [Linger](playbooks/linger.md) |
 | Sync owner-selected Codex Cloud chats | [Cloud sessions](playbooks/cloud-sessions.md#sync-selected-codex-cloud-chats) |
 | Scan new chats in an approved Codex Cloud account | [Cloud account](playbooks/cloud-account.md) |
 | Find machines, devices or nodes the person uses | [Machines](playbooks/machines.md) |
