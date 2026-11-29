@@ -51,7 +51,9 @@ arrive and confirms that a partial line waits for its terminating newline.
 3. Implement [`Adapter`](../adapters/kit/src/lib.rs). Use `manifest` to
    describe the source, setting schema, record kinds, and capabilities. Use
    `check` to verify the settings and source access. Use `collect` to read
-   the source and emit records from the supplied cursor. Call
+   the source and emit records from the supplied cursor. If the settings name
+   files the owner prepares, such as credentials, implement `ready` to report
+   which of them are present and usable, by name only. Call
    `timneh_adapter_kit::run` with your implementation from `main`.
 4. Build your executable and run `timneh-adapter-check` with its path and a
    synthetic source that has enough records to exercise pagination. For a

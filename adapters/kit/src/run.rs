@@ -102,6 +102,16 @@ pub trait Adapter {
             "this adapter has no durable kind",
         ))
     }
+
+    /// Reports what the owner still has to prepare on this device before
+    /// the source can be read: which configured inputs are present,
+    /// readable and complete, by name. `input` is the whole call object,
+    /// with `config` (possibly incomplete) and any options. Must not read
+    /// or return source content. Only adapters whose settings name files
+    /// the owner prepares need it.
+    fn ready(&self, _input: &Value) -> Result<Value, Error> {
+        Err(Error::new("unsupported", "this adapter has no setup check"))
+    }
 }
 
 static NAME: OnceLock<String> = OnceLock::new();
@@ -192,6 +202,19 @@ fn dispatch<A: Adapter>(
             out.line(&line, true)?;
             Ok(())
         }
+        "ready" => {
+            let (input, _) = read_input()?;
+            config_of(&input)?;
+            let report = adapter.ready(&input)?;
+            if !report.is_object() {
+                return Err(Error::new(
+                    "invalid_output",
+                    "the setup report must be a JSON object",
+                ));
+            }
+            out.line(&report, true)?;
+            Ok(())
+        }
         "read" => {
             let (input, _) = read_input()?;
             let config = config_of(&input)?;
@@ -242,13 +265,18 @@ fn dispatch<A: Adapter>(
             Ok(())
         }
         "" | "help" | "--help" | "-h" => {
-            eprintln!("usage: {} describe | check | collect | read", manifest.name);
-            eprintln!("The input of check, collect and read is one JSON object on standard input.");
+            eprintln!(
+                "usage: {} describe | check | collect | read | ready",
+                manifest.name
+            );
+            eprintln!(
+                "The input of check, collect, read and ready is one JSON object on standard input."
+            );
             Err(Error::new("invalid_call", "no call was named"))
         }
         _ => Err(Error::new(
             "invalid_call",
-            "the call must be describe, check, collect or read",
+            "the call must be describe, check, collect, read or ready",
         )),
     }
 }
