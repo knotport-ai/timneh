@@ -19,7 +19,9 @@ Hub or with `timneh hub install linger`. If there is no collector, follow
 
 For “Why is Linger not collecting?”, run `timneh collect linger status --verify --json`.
 It asks Google once whether each saved Google sign-in still works and reads no
-mail. Name the app and resource the `error` names, and its state.
+mail. Name the app and resource the `error` names, and its state. While the
+person's OAuth consent screen is in testing, Google ends a sign-in after seven
+days, so an expired Gmail sign-in is expected then.
 
 ## Set up Gmail
 

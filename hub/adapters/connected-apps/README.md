@@ -78,6 +78,9 @@ screen, and create an OAuth client of type Desktop app. Download its JSON
 file to a private directory on the collector device. The guided setup above
 authorizes your mailbox with it: your browser opens Google's sign-in page,
 you sign in and allow read-only access, and the setup saves the credential.
+While an external consent screen's publishing status is Testing, Google
+ends such a sign-in after seven days; sign in again then. An internal app of
+a Google Workspace organization is not limited this way.
 
 To authorize by hand instead, use offline access and the
 `https://www.googleapis.com/auth/gmail.readonly` scope. The credential
