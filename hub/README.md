@@ -112,5 +112,3 @@ one's `describe` command, rejects any executable that needs a newer glibc,
 and writes `timneh-adapter-<id>-<rust-target>` files under
 `<output-dir>/linux-<arch>/`. It prints each file's SHA-256 digest and
 writes no checksum files. Use `--source <dir>` to build a separate checkout.
-The `linger` adapter links the system OpenSSL 3 library (`libssl.so.3`), so
-the host needs it installed.

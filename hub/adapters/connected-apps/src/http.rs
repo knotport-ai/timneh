@@ -16,8 +16,8 @@ static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
         .https_only(true)
         .tls_config(
             TlsConfig::builder()
-                .provider(TlsProvider::NativeTls)
-                .root_certs(RootCerts::PlatformVerifier)
+                .provider(TlsProvider::Rustls)
+                .root_certs(RootCerts::WebPki)
                 .build(),
         )
         .proxy(None)

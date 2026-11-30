@@ -4,8 +4,8 @@ Linger uses each provider's HTTPS API directly. It runs on the collector
 device and uploads records to the Timneh profile you choose.
 
 Install it from Workbench's **Hub** or with `timneh hub install linger`
-on the collector device. On Linux, a source build requires the OpenSSL
-development libraries. To build from a checkout of this repository:
+on the collector device. It needs no system TLS library or certificate
+store. To build from a checkout of this repository:
 
 ```sh
 cargo build --locked --release -p connected-apps --bin timneh-adapter-linger

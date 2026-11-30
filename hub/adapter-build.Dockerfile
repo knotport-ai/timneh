@@ -4,7 +4,7 @@
 FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential pkg-config libssl-dev zlib1g-dev git curl ca-certificates python3 \
+      build-essential pkg-config zlib1g-dev git curl ca-certificates python3 \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; case "$TARGETARCH" in \
       amd64) rust=x86_64-unknown-linux-gnu; rs=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55 ;; \
