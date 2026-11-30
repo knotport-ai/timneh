@@ -1,0 +1,18 @@
+{
+  "name": "@timneh/timneh-js",
+  "version": "0.1.0",
+  "description": "Owner-side JavaScript SDK for Timneh nodes",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=22" },
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/knotport-ai/timneh.git", "directory": "packages/sdk-js" },
+  "publishConfig": { "access": "public" },
+  "scripts": { "test": "node --test test/sdk.test.js" }
+}
