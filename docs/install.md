@@ -39,6 +39,10 @@ question about connecting your agents, pass `--no-connect`.
 curl -fsSL https://knotport.com/install.sh | sh -s -- --client-only
 ```
 
+To see what the script would download and run without installing anything,
+pass `--dry-run`. It prints the release, the platform and the files with
+their expected SHA-256, and changes nothing.
+
 ### Install from a downloaded archive
 
 To check every file yourself, download these three files from the release
