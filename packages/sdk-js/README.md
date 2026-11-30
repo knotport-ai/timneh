@@ -1,5 +1,9 @@
 # Timneh JavaScript SDK
 
+This package is not yet published to npm. Use it from this repository, as
+the [context notes example](../../examples/context-notes/README.md) shows.
+The install command below describes how it will work once it is published.
+
 Use Timneh's owner CLI from a Node.js application. The package includes
 TypeScript declarations and has no npm dependencies. It requires Node.js 22
 or newer and a trusted installed Timneh CLI. Connection and entry operations

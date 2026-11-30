@@ -33,6 +33,7 @@ Use synthetic data in examples, fixtures and issues. Open a private report for a
 
 A contribution is licensed under the licence of the folder it changes, as
 [LICENSING.md](LICENSING.md) lists: the Apache License 2.0 for most of the
-repository and the MIT License for `skill/`. By opening a pull request you
+repository and the MIT License for `skill/`. Contributions come in under the
+same licence they go out under (inbound = outbound). By opening a pull request you
 confirm that you have the right to contribute it under that licence. No
 separate contributor agreement is required.

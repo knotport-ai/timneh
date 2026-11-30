@@ -8,8 +8,9 @@ client only and [connect it to that node](#connect-the-cli-and-your-agents).
 
 ## Manual setup
 
-The node runs on macOS on Apple silicon and on glibc Linux on x86-64 and
-ARM64. Support for Intel Macs and Windows is planned.
+The node runs on macOS 14 or later on Apple silicon, and on Linux on x86-64
+and ARM64 with glibc 2.34 or later (tested on Ubuntu 24.04 and Debian 12).
+Support for Intel Macs and Windows is planned.
 
 Each release of this repository is tagged `native-vX.Y.Z`, and its page on
 [Timneh releases](https://github.com/knotport-ai/timneh/releases) lists the
@@ -23,21 +24,38 @@ repository.
 
 ### Install script
 
-Run the install script from a regular user account with a POSIX shell,
-`curl`, and `shasum` or `sha256sum`. It selects the archive for your
-machine, verifies its SHA-256, and installs and starts your node.
+Run the install script from a regular user account with a POSIX shell and
+`curl`. It selects the archive for your machine, verifies its SHA-256, and
+installs and starts your node.
 
 ```sh
-curl -fLO https://github.com/knotport-ai/timneh/releases/download/VERSION/install.sh &&
-  sh install.sh
+curl -fsSL https://knotport.com/install.sh | sh
 ```
 
-To check the script before it runs, download it alone, put
-`install.sh.sha256` from the same release beside it, and run
-`shasum -a 256 -c install.sh.sha256` or `sha256sum -c` with the same file.
-`sh install.sh --dry-run` shows what it would download and run. To install
-only the CLI and skill, run `sh install.sh --client-only`. Run
-`sh install.sh --help` for every option.
+To install only the CLI and skill, pass `--client-only`. To skip the
+question about connecting your agents, pass `--no-connect`.
+
+```sh
+curl -fsSL https://knotport.com/install.sh | sh -s -- --client-only
+```
+
+### Install from a downloaded archive
+
+To check every file yourself, download these three files from the release
+page into one folder: the archive for your operating system and processor,
+named `timneh-node-VERSION-PLATFORM.tar.gz`, its `.sha256` file, and
+`install-native.sh`. The release page lists the SHA-256 of each file.
+Check the archive and run the installer from that folder.
+
+```sh
+shasum -a 256 -c timneh-node-VERSION-PLATFORM.tar.gz.sha256
+sh install-native.sh VERSION .
+```
+
+On Linux, `sha256sum -c` does the same check. Run `sh install-native.sh`
+without arguments to list its options, which include `--client-only`,
+`--no-connect` and `--skill`. The installer also installs the context
+scanner archive of the release when it sits beside the node archive.
 
 If the installer asks you to add its binary directory to `PATH`, do that
 before running the Timneh CLI. The directory is `~/.local/bin` unless you
@@ -51,26 +69,20 @@ timneh --version
 
 ### Install with npm
 
-The `timneh` npm package runs the install script of the release its
-version names, after checking the script's SHA-256. It needs Node.js 18 or
-newer.
-
-```sh
-npx timneh install
-```
-
-`timneh install --dry-run` shows what it would download and run, and
-`timneh install --help` lists the same options as the install script. See
-the [package README](../packages/installer/README.md) for what it installs.
+The `timneh` npm package is not yet published to npm. Once it is, it will
+run the install script of the release its version names, after checking
+the script's SHA-256. It needs Node.js 18 or newer. Until then, use the
+install script above. The [package README](../packages/installer/README.md)
+describes what it does.
 
 ### Relay connection
 
 The node package includes only the address of a default relay, a remote
-server operated by Knotport. While your node runs, it looks up the relay's
-host name and keeps one outgoing TCP connection to it,
-reconnecting if the connection drops. The relay holds a reservation for
-your node so that paired nodes outside your network can reach it, and
-invitations your node issues include a route through the relay. Unless
+server operated by Knotport at `timneh.knotport.com`. While your node
+runs, it looks up the relay's host name and keeps one outgoing TCP
+connection to it, reconnecting if the connection drops. The relay holds a
+reservation for your node so that paired nodes outside your network can
+reach it, and invitations your node issues include a route through the relay. Unless
 you turn on [public access](public-access.md), only traffic between nodes
 uses it. Workbench, the CLI and your local agents never do.
 
@@ -267,5 +279,3 @@ rm -rf ~/.timneh ~/.config/timneh
 rm -f ~/.local/bin/timneh ~/.local/bin/timneh-node
 rm -rf ~/.agents/skills/timneh ~/.codex/skills/timneh ~/.claude/skills/timneh
 ```
-
-If you installed with the npm package, also run `npm uninstall -g timneh`.

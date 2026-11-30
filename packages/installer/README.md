@@ -1,8 +1,12 @@
 # timneh
 
-Installs Timneh, your own context node, on macOS on Apple silicon and on
-glibc Linux on arm64 or x86-64. Support for Intel Macs and Windows is
-planned.
+This package is not yet published to npm. The commands below describe how
+it will work once it is. Until then, install Timneh with the install script
+in the [installation guide](../../docs/install.md).
+
+Installs Timneh, your own context node, on macOS 14 or later on Apple
+silicon and on Linux on arm64 or x86-64 with glibc 2.34 or later. Support
+for Intel Macs and Windows is planned.
 
 ```sh
 npx timneh install
@@ -16,7 +20,7 @@ timneh install
 ```
 
 `timneh install` runs the install script of the Timneh release this package
-version names: package `0.1.0` installs `native-v0.1.0`. The
+version names: package `X.Y.Z` installs `native-vX.Y.Z`. The
 script downloads the node archive for this computer, checks it against the
 SHA-256 it carries, and installs it as your user. Nothing runs with `sudo`.
 Run `timneh install --dry-run` to see what it would download and run, and
