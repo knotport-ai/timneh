@@ -9,13 +9,12 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = ("x86_64-unknown-linux-gnu", "x86_64-apple-darwin",
-           "aarch64-apple-darwin", "x86_64-pc-windows-msvc")
+TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
+           "x86_64-apple-darwin", "aarch64-apple-darwin")
 
 
 def stage(target, output, source):
     source = source.resolve()
-    suffix = ".exe" if target.endswith("-windows-msvc") else ""
     ids = [entry["id"] for entry in json.loads((source / "hub/catalog.json").read_text(encoding="utf-8"))]
     args = [arg for adapter in ids for arg in ("--bin", f"timneh-adapter-{adapter}")]
     with tempfile.TemporaryDirectory(prefix="timneh-assets-") as temporary:
@@ -29,7 +28,7 @@ def stage(target, output, source):
                         "--target-dir", str(target_dir), *args], cwd=source, env=env, check=True)
         binaries = target_dir / target / "release"
         for adapter in ids:
-            binary = binaries / f"timneh-adapter-{adapter}{suffix}"
+            binary = binaries / f"timneh-adapter-{adapter}"
             result = subprocess.run([binary, "describe"], check=True, capture_output=True, timeout=15)
             manifest = json.loads(result.stdout)
             if manifest.get("name") != adapter or manifest.get("protocol") != 1:
@@ -37,7 +36,7 @@ def stage(target, output, source):
         output.mkdir(parents=True)
         for adapter in ids:
             name = f"timneh-adapter-{adapter}"
-            shutil.copy2(binaries / f"{name}{suffix}", output / f"{name}-{target}{suffix}")
+            shutil.copy2(binaries / f"{name}", output / f"{name}-{target}")
 
 
 if __name__ == "__main__":

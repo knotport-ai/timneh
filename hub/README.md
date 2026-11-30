@@ -98,6 +98,19 @@ not create tags or releases.
 
 When publication is authorized, review the artifacts and attach the raw
 executables to a release tagged `adapters-<full source commit>` at the same
-commit. Keep the filenames `timneh-adapter-<id>-<rust-target>` with `.exe`
-appended on Windows. Installers use the asset's SHA-256 digest from GitHub
-for verification.
+commit. Keep the filenames `timneh-adapter-<id>-<rust-target>`. Installers
+use the asset's SHA-256 digest from GitHub for verification.
+
+The targets are `aarch64-apple-darwin`, `x86_64-apple-darwin`,
+`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.
+
+## Build Linux executables locally
+
+With Docker, `hub/build-linux-adapters.sh <output-dir> [aarch64|x86_64]`
+builds every adapter in a pinned Debian 12 container (glibc 2.36), runs each
+one's `describe` command, rejects any executable that needs a newer glibc,
+and writes `timneh-adapter-<id>-<rust-target>` files under
+`<output-dir>/linux-<arch>/`. It prints each file's SHA-256 digest and
+writes no checksum files. Use `--source <dir>` to build a separate checkout.
+The `linger` adapter links the system OpenSSL 3 library (`libssl.so.3`), so
+the host needs it installed.
