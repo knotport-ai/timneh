@@ -27,15 +27,16 @@ listed in [adapters/THIRD_PARTY_NOTICES.md](adapters/THIRD_PARTY_NOTICES.md).
 | `timneh-skill-*.zip` | MIT License, the skill's licence |
 | Install scripts | Apache License 2.0 |
 | Prebuilt adapter executables (`adapters-*` releases) | Apache License 2.0, built from `hub/adapters/` and `adapters/kit/` |
-| npm packages `timneh` and `@timneh/timneh-js` | Apache License 2.0 |
+| npm packages `timneh` and `@timneh/timneh-js`, once published | Apache License 2.0 |
 
 The Timneh Node License is not this repository's licence, and the Apache
-and MIT licences here do not apply to the node. In short, it lets you run
-the node for yourself and inside your own organization, on devices you
-control. It does not let you sell the node, bundle it into another
-product, redistribute modified or repackaged builds, offer it to others
-as a hosted or managed service, or otherwise exploit Timneh itself
-commercially. [LICENSE-NODE.md](LICENSE-NODE.md) holds the full terms.
+and MIT licences here do not apply to the node. In short, you
+may run the node for yourself and inside your own organization, on devices
+you control. You may not distribute it, modify it, offer it as a hosted
+service or run nodes for other people or organizations, or decompile it.
+The scanner component archives are under the same terms.
+[LICENSE-NODE.md](LICENSE-NODE.md) holds the full terms, and the copy in
+each archive governs that release.
 
 ## Contributions
 

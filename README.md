@@ -22,8 +22,9 @@ the packaged Timneh node, a free download under its own terms (see
 
 ## Run your own node
 
-The node runs on macOS on Apple silicon and on glibc Linux on x86-64 and
-ARM64. Support for Intel Macs and Windows is planned. The download includes:
+The node runs on macOS 14 or later on Apple silicon, and on Linux on x86-64
+and ARM64 with glibc 2.34 or later (tested on Ubuntu 24.04 and Debian 12).
+Support for Intel Macs and Windows is planned. The download includes:
 
 - Workbench, the node's web page on your machine, and the Timneh CLI;
 - contacts: pair with other people's nodes, then exchange messages and
@@ -40,10 +41,11 @@ ARM64. Support for Intel Macs and Windows is planned. The download includes:
 
 To get started:
 
-- [Install Timneh](docs/install.md) with the install script from this
+- [Install Timneh](docs/install.md) with the install script
+  (`curl -fsSL https://knotport.com/install.sh | sh`), from an archive on this
   repository's [releases](https://github.com/knotport-ai/timneh/releases),
-  with the `timneh` npm package, or by asking your agent to use the Timneh
-  skill.
+  or by asking your agent to use the Timneh skill. The `timneh` npm package
+  and the SDK are not yet published to npm.
 - [Use your node](docs/first-node.md) to confirm the node address, collect and
   read back a synthetic journal record.
 - [Find an official adapter](hub/README.md) for a source you want to connect.
@@ -88,8 +90,9 @@ release file.
 - The packaged Timneh node in this repository's releases is a free
   download under the [Timneh Node License](LICENSE-NODE.md). You may run it
   for yourself and inside your own organization, on devices you control.
-  You may not sell it, bundle it into another product, redistribute
-  modified or repackaged builds, or offer it to others as a hosted or
-  managed service. Its third-party components keep their own licenses.
+  You may not distribute it, modify it, offer it as a hosted service or
+  run nodes for other people or organizations, or decompile it. The
+  scanner component archives are under the same terms. Third-party
+  components keep their own licenses.
 - The Timneh and Knotport names and logos, including the files in
   `assets/`, are not licensed for reuse.
