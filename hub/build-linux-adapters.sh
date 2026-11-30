@@ -35,8 +35,8 @@ for arch in "${archs[@]}"; do
     --mount "type=bind,src=$source_dir,dst=/source,readonly" \
     --mount "type=bind,src=$here/stage-assets.py,dst=/tools/stage-assets.py,readonly" \
     --mount "type=bind,src=$stage,dst=/out" \
-    --tmpfs /home/builder/.cargo:exec,uid=1100 \
-    -e CARGO_HOME=/home/builder/.cargo \
+    --tmpfs /cargo:exec,uid=1100 \
+    -e CARGO_HOME=/cargo \
     "$image" python3 /tools/stage-assets.py "$target" /out/assets --source /source
   worst=$(python3 - "$stage/assets" <<'P'
 import re, sys, pathlib
