@@ -8,12 +8,11 @@ the node holds the name, never the value. This works on macOS only.
 ## No tool here
 
 Before any secret operation, run `command -v timneh`. If it finds nothing,
-the `timneh` program is not here (a chat surface, or a maker's cloud sandbox
-that has not joined as a place), and a secret cannot be stored or used
+the `timneh` program is not here (a chat surface, or a maker's cloud sandbox),
+and a secret cannot be stored or used
 here. Say that in one sentence. Never ask for the value, never offer to take
 it in the conversation or to put it in a command, and say where it can be
-done: on the person's own device, by their agent there, or in a sandbox
-that has joined as a place ([places.md](places.md)).
+done: on the person's own device, by their agent there.
 
 ## Rules
 
@@ -23,7 +22,7 @@ that has joined as a place ([places.md](places.md)).
   anyway, do not repeat or store it: tell them it is now in this
   conversation, and suggest replacing it at its source and storing the new
   one from the clipboard.
-- Storing, using, removing, copying, granting and keeping a value each show
+- Storing, using, removing or copying a value each show
   a system prompt on the person's machine (fingerprint, watch or password)
   that names the action and the secret, with no `--yes` needed, such as "store DEPLOY_TOKEN" or "use
   DEPLOY_TOKEN for psql". Tell the person before you run the command that
@@ -73,18 +72,3 @@ offer `timneh secret copy NAME`: after the prompt the value is on their
 clipboard for 30 seconds (`--seconds`, at most 300), hidden from clipboard
 history, then cleared. Run it only when they ask for the value for
 themselves, never to use it yourself, and never read the clipboard.
-
-## Sharing with an environment
-
-A place of an environment (a sandbox or a machine that joined) uses a secret
-only once it is granted. Ask first, naming the secret and the environment;
-a place keeps what it already took even after a grant is taken away.
-
-- `timneh secret grant NAME --to <environment>`, with `--until <when>` (at
-  most 366 days) when the person gives an end. The environment's definition
-  must list the name. Places then use it with `timneh run --secret NAME -- <command>`.
-- `timneh secret keep NAME --in node` keeps the value sealed in the node, so
-  places get it even when this machine is off; the node cannot open it.
-  `timneh secret keep NAME --in device` takes it back out.
-- `timneh secret grants` lists the grants;
-  `timneh secret ungrant NAME --from <environment>` takes one away.

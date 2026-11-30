@@ -27,9 +27,8 @@ key or token, and never put one into a form or a file for them.
 - The connector's address is the node's MCP address, `https://<node>/mcp`,
   or with public access the public MCP address that
   `timneh node public status` reports.
-- The `timneh` program is not on these surfaces, so no secret, place or
-  choice of home node can be made there ([secrets.md](../playbooks/secrets.md), No tool here). A
-  sandbox at a cloud provider gets it only once it joins as a place ([places.md](../playbooks/places.md)).
+- The `timneh` program is not on these surfaces, so no secret or
+  choice of home node can be made there ([secrets.md](../playbooks/secrets.md), No tool here).
 
 ## Claude chat
 
@@ -227,8 +226,7 @@ between versions.
   on the person's device does not follow them. Putting the skill in a
   repository is the person's choice; ask before you add it to one.
 - Add the node's host to the allowed domains of the session's environment,
-  so the session itself can reach the node. To write a Timneh environment
-  out for that form, see Rendering in [places.md](../playbooks/places.md).
+  so the session itself can reach the node.
 
 ## Codex cloud tasks
 
@@ -237,8 +235,7 @@ between versions.
 - A skill in the repository, in `.agents/skills/timneh`, loads there, and
   AGENTS.md is read. Without the tools it can only say what it cannot do.
 - When the task should reach the node, the node's host must be allowed in
-  its environment's network settings. Rendering in [places.md](../playbooks/places.md) writes a
-  Timneh environment out for that form.
+  its environment's network settings.
 
 ## What cannot be done
 
@@ -253,6 +250,7 @@ Tell the person plainly when they ask for one of these:
 - collecting a chat surface's conversations: only the agent's deliberate
   saves reach the node;
 - the node's tools in a Codex cloud task;
+- a cloud coding session joining the node as a place: not available yet;
 - a standalone skill in ChatGPT chat on the web or the phone;
 - a skill installed only on the person's device following them into a
   maker's cloud: it must be uploaded there or be in the repository;

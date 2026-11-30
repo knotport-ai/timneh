@@ -268,11 +268,11 @@ says about each host's sessions.
 When the person first chooses a home, describe where that node will store their context and sessions. Reuse an established choice when another agent connects. Offer the following placement choices when they ask to change it:
 
 - On this machine only. The data stays private to this machine and works
-  with no network. Their other devices, a phone and sandboxes cannot reach
+  with no network. Their other devices and a phone cannot reach
   it, unless they turn on public access on a macOS or Linux node, as
   Public access in [surfaces.md](../references/surfaces.md) says.
 - On their own node elsewhere, such as a server of theirs. Their other
-  devices, a phone and sandboxes can reach it, and the data is then held on
+  devices and a phone can reach it, and the data is then held on
   that server.
 
 Run `command -v timneh` first: if it finds nothing, say in one sentence that

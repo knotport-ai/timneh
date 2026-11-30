@@ -1,6 +1,6 @@
 ---
 name: timneh
-description: Personal memory and node collaboration across a person's agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Also use it to continue, checkpoint or export a task, or record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, or help with setups, sandboxes and machines. Use it for passwords, keys and tokens kept as secrets. Also use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Use it to check for and install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
+description: Personal memory and node collaboration across a person's agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Also use it to continue, checkpoint or export a task, or record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Also use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Use it to check for and install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
 ---
 
 # Timneh
@@ -15,8 +15,8 @@ Use [playbooks/files.md](playbooks/files.md) to send a file to a paired contact 
 
 Follow [Updates](playbooks/updates.md) for the daily release check and when the owner asks to check for or install a Timneh update.
 
-Timneh provides MCP tools for context, threads, messages, tasks, environments,
-groups and node management. A tool name can carry a prefix such as
+Timneh provides MCP tools for context, threads, messages, tasks, groups and
+node management. A tool name can carry a prefix such as
 `mcp__timneh__context_search`. Load the tools before using them.
 Confirm each read or write from its result. Through public access, such as
 a chat app on a phone, the node offers only the context, thread and message
@@ -45,7 +45,6 @@ the file that links to them.
 | Browse knowledge, profiles or threads, or erase a specific record | [Catalog](playbooks/catalog.md) |
 | Check, set up or change collection and its sources | [Collecting](playbooks/collecting.md) |
 | Find machines, devices or nodes the person uses | [Machines](playbooks/machines.md) |
-| Select or manage places, terminals and ports | [Places](playbooks/places.md) |
 | Read, reply, hand off work or broadcast to selected contacts | [Messages](playbooks/messages.md) |
 | List or name paired contacts, or say which nodes are around or whether a contact is online | [Contacts](playbooks/contacts.md) |
 | Check LAN discovery or pairing identity, or create an invitation | [Pairing](playbooks/pair.md) |
@@ -166,15 +165,6 @@ the collector was off (`timneh collect status`, [playbooks/collecting.md](playbo
   is unclear, show the registered names and ids and ask which one.
 - Reply to the sender's `from_agent_id`. For a notice targeting this session, follow the reply format in [playbooks/messages.md](playbooks/messages.md).
   That guide also covers replies, tasks, messages `from` `node`, and multiple open sessions.
-
-## Places to work
-
-When the work needs a place other than the current folder or the person names
-one, call `environment_list(purpose)`, then `environment_get(name, purpose)`.
-A `kind` is `folder` (a path on a device), `host` (by its `ssh` name) or
-`sandbox` (made at a provider, which the first release cannot do). Secrets appear by `name` and `use` only; never
-copy one into entries. Sessions held in one: `thread_list(environment)`. To
-pick, change, remove or reach one: [playbooks/places.md](playbooks/places.md).
 
 ## Saving
 

@@ -26,13 +26,11 @@ Use the command family that matches the owner's intent. Check the installed comm
 | `collect` | `init`, `add`, `local-chats`, `private-sessions`, `adapters`, `list`, `remove`, `rewind`, `recover`, `status`, `run`, `install`, `uninstall`, `start`, `stop` | Register sources, check coverage and uploads, or manage background collection. Follow [collecting.md](../playbooks/collecting.md) before changing a source. |
 | `inbox` | — | List what arrived from other nodes, one line each, without content. Open, accept or decline an item only on the owner's word. |
 | `notice` | `register-host`, `hook` | Integrate the local host with session notifications. These commands run in the host's hook context. |
-| `secret` | `set`, `list`, `remove`, `copy`, `keep`, `grant`, `ungrant`, `grants`, `handoff` | Manage secrets through the protected flows in [secrets.md](../playbooks/secrets.md). |
+| `secret` | `set`, `list`, `remove`, `copy`, `handoff` | Manage secrets through the protected flows in [secrets.md](../playbooks/secrets.md). |
 | `secret handoff` | `card`, `send`, `receive` | Give one secret to one paired person, only when the owner selects the secret, its scope and version and the person. Both owners make a public device card with `card` and verify each other's full device key ID. `send` asks in the system prompt and writes a sealed file the owner transfers to that person; `receive` takes the verified sender and a new local secret name. Keep the value out of the chat, the clipboard and the context tools. |
 | `run` | — | Supply a named secret to an authorized command as described in [secrets.md](../playbooks/secrets.md). |
-| `environment` | `set`, `list`, `show`, `remove`, `import`, `render`, `bind`, `return`, `up`, `status`, `down`, `unbind` | Manage environment definitions, bindings, session return paths and provider instances. |
 | `device` | `show`, `list`, `remove`, `trust-builds`, `prompts` | Inspect existing registrations with list. Show registers this device on first use. |
 | `device prompts` | `on`, `off`, `status` | Control automatic opening of approval pages on this device. |
-| `place` | `key`, `join`, `status`, `run`, `leave`, `list`, `approve`, `shell`, `exec`, `forward`, `remove`, `keys`, `end-key` | Join or operate a place. Use [places.md](../playbooks/places.md) for owner confirmation, joining keys and the command's execution location. |
 | `home` | `show`, `resolve`, `set` | Inspect the current routes, verify a node locally or dial its multiaddress on the LAN as in [node-selection.md](../playbooks/node-selection.md), or preview a device-wide switch. |
 | `identity` | `verify`, `verify-log`, `verify-receipt`, `verify-delivery` | Verify signed descriptions, identity history, receipts or task-delivery evidence from supplied files. |
 | `task` | `save`, `resume`, `export`, `review-facts` | Save, resume or export a checkpoint, or review quotes offline. Follow [tasks.md](../playbooks/tasks.md). |
