@@ -1,0 +1,141 @@
+name: Feature request
+description: Propose a product capability or enhancement.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature issues are the source of truth for scope. Capture the user goal, MVP, and acceptance criteria before implementation starts.
+  - type: textarea
+    id: existing_issue_search
+    attributes:
+      label: Existing issue search
+      description: Search open and closed issues before creating a new one. Link related issues using owner/repo#123 when they belong to another repository, or write the search terms you tried and "no matching issue found".
+      placeholder: |
+        Searched: "SDK errors", "cursor validation", "adapter checkpoint"
+        Related issues: owner/repo#123, or no matching issue found
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the capability in one or two paragraphs.
+      placeholder: Expose the HTTP status code on SDK errors.
+    validations:
+      required: true
+  - type: textarea
+    id: user_goal
+    attributes:
+      label: User goal / problem
+      description: What user need does this solve? Why does it matter now?
+      placeholder: As an SDK consumer, I want to tell connection failures from server errors.
+    validations:
+      required: true
+  - type: textarea
+    id: desired_ux
+    attributes:
+      label: Desired UX
+      description: Describe the expected user flow, UI states, and important edge cases.
+      placeholder: |
+        - A consumer calls an SDK method.
+        - An HTTP error exposes the status code.
+        - A connection error has no status code.
+  - type: textarea
+    id: mvp
+    attributes:
+      label: MVP scope
+      description: What should the first useful version include?
+      placeholder: |
+        In scope:
+        - ...
+
+        Out of scope for MVP:
+        - ...
+    validations:
+      required: true
+  - type: dropdown
+    id: app_scope
+    attributes:
+      label: App scope
+      description: Which product surface should support the feature?
+      options:
+        - Node release (install, Workbench, CLI)
+        - Official adapters / Hub
+        - Agent skill
+        - npm installer
+        - Protocol
+        - JavaScript SDK
+        - Rust adapter SDK
+        - Adapter example / contract checker
+        - Multiple surfaces
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest area for triage.
+      options:
+        - Specification / schemas
+        - SDK API / transport
+        - Adapter contract
+        - Adapter tooling
+        - Examples / documentation
+        - Testing / CI
+        - Unknown / needs triage
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier suggestion
+      description: Suggest a tier for triage. Maintainers may adjust it.
+      options:
+        - T0 - urgent / blocking
+        - T1 - high priority near-term product loop
+        - T2 - planned roadmap item
+        - T3 - longer-term polish or exploration
+    validations:
+      required: true
+  - type: textarea
+    id: technical_direction
+    attributes:
+      label: Technical direction / affected layers
+      description: List likely files, crates, APIs, data model changes, or architecture concerns if known.
+      placeholder: |
+        Likely areas:
+        - SDK transport and error types
+        - SDK tests and public examples
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Use checkboxes so the PR can clearly close the issue.
+      placeholder: |
+        - [ ] User can ...
+        - [ ] The client returns ...
+        - [ ] Tests or manual validation cover ...
+    validations:
+      required: true
+  - type: textarea
+    id: followups
+    attributes:
+      label: Follow-ups / non-goals
+      description: Capture useful future work separately from MVP scope.
+      placeholder: |
+        Nice to have later:
+        - ...
+
+        Non-goals:
+        - ...
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Reporter checklist
+      options:
+        - label: I searched existing open and closed issues before creating this issue.
+          required: true
+        - label: I included enough acceptance criteria for implementation or planning.
+          required: true

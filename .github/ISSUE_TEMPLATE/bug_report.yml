@@ -1,0 +1,117 @@
+name: Bug report
+description: Report broken behavior, regressions, crashes, or incorrect output.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. Please keep the issue focused and attach redacted logs or screenshots when they help reproduce the problem.
+  - type: textarea
+    id: existing_issue_search
+    attributes:
+      label: Existing issue search
+      description: Search open and closed issues before creating a new one. Link related issues using owner/repo#123 when they belong to another repository, or write the search terms you tried and "no matching issue found".
+      placeholder: |
+        Searched: "adapter cursor", "protocol error", "SDK timeout"
+        Related issues: owner/repo#123, or no matching issue found
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What went wrong? What user flow is affected?
+      placeholder: The SDK cannot read a paginated response containing an empty page.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened instead?
+      placeholder: The SDK should return the empty page and its continuation cursor.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include the shortest known path to reproduce. If not reproducible, describe what was happening before the bug appeared.
+      placeholder: |
+        1. Start a local fixture that returns an empty page and a cursor.
+        2. Call the SDK with the fixture URL.
+        3. Inspect the returned page and cursor.
+    validations:
+      required: true
+  - type: dropdown
+    id: app_scope
+    attributes:
+      label: App scope
+      description: Which product surface is affected?
+      options:
+        - Node release (install, Workbench, CLI)
+        - Official adapters / Hub
+        - Agent skill
+        - npm installer
+        - Protocol
+        - JavaScript SDK
+        - Rust adapter SDK
+        - Adapter example / contract checker
+        - Multiple surfaces
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest area for triage.
+      options:
+        - Specification / schemas
+        - SDK API / transport
+        - Adapter contract
+        - Adapter tooling
+        - Examples / documentation
+        - Testing / CI
+        - Unknown / needs triage
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity / tier suggestion
+      description: Suggest a tier for triage. Maintainers may adjust it.
+      options:
+        - T0 - user-blocking / data loss / cannot continue
+        - T1 - important near-term bug
+        - T2 - planned fix / workaround exists
+        - T3 - polish / low impact
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots, or affected IDs
+      description: Include product versions, OS, deployment mode, and only redacted logs or screenshots. Use synthetic IDs and remove private paths, infrastructure details, and account data.
+      placeholder: |
+        Version and OS:
+        Deployment mode:
+        Synthetic record ID:
+        Redacted log or screenshot:
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What must be true before this can close?
+      placeholder: |
+        - [ ] The SDK returns the empty page and its cursor.
+        - [ ] A regression test covers the response.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Reporter checklist
+      options:
+        - label: I searched existing open and closed issues before creating this issue.
+          required: true
+        - label: I removed secrets, API keys, private tokens, and passphrases from logs/screenshots.
+          required: true

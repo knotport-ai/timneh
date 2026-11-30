@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Search existing issues first
+    url: https://github.com/knotport-ai/timneh/issues?q=is%3Aissue
+    about: Before creating a new issue, search open and closed issues to avoid duplicates and link related work.
+  - name: Related pull requests
+    url: https://github.com/knotport-ai/timneh/pulls
+    about: Review open and closed pull requests for related work.
+  - name: Discussions / questions
+    url: https://github.com/knotport-ai/timneh/issues/new?template=planning_task.yml
+    about: For design, investigation, or product direction, use a planning task in this repository.
