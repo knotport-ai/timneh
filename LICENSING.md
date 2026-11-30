@@ -22,7 +22,7 @@ listed in [adapters/THIRD_PARTY_NOTICES.md](adapters/THIRD_PARTY_NOTICES.md).
 
 | File | Licence |
 | --- | --- |
-| `timneh-node-*` archives and everything in them | The [Timneh Node License](LICENSE-NODE.md), in the `LICENSE` file at the top of each archive. Third-party components keep their own licences and notices, in its `licenses` folder. The agent skill inside keeps the MIT License. |
+| `timneh-v*` and legacy `timneh-node-*` archives and everything in them | The [Timneh Node License](LICENSE-NODE.md), in the `LICENSE` file at the top of each archive. Third-party components keep their own licences and notices, in its `licenses` folder. The agent skill inside keeps the MIT License. |
 | `timneh-scanner-*` archives | The Timneh Node License, with the notices of the components they bundle |
 | `timneh-skill-*.zip` | MIT License, the skill's licence |
 | Install scripts | Apache License 2.0 |

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies a staged release's install.sh into this package and records its
 // SHA-256, after checking it against the release manifest and the package
-// version: package 0.1.0 pins release native-v0.1.0.
+// version: package 0.1.0 pins release v0.1.0.
 //
 //   node scripts/fill-release.mjs RELEASE_DIRECTORY
 //   node scripts/fill-release.mjs --check   (run before npm pack: refuses an unfilled package)
@@ -13,12 +13,17 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
 
+// Keep already staged and filled packages for the legacy release usable.
+function matchesRelease(packageVersion, releaseVersion) {
+  return releaseVersion === `v${packageVersion}` || releaseVersion === `native-v${packageVersion}`;
+}
+
 export function fill(releaseDirectory, packageRoot = root) {
   const { version } = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   if (!semver.test(version)) throw Error('The package version is not a release version.');
   const manifest = JSON.parse(readFileSync(join(releaseDirectory, 'manifest.json'), 'utf8'));
   if (manifest.schema !== 1 || manifest.product !== 'timneh') throw Error('This is not a Timneh release manifest.');
-  if (manifest.version !== `native-v${version}`) {
+  if (!matchesRelease(version, manifest.version)) {
     throw Error(`The package version ${version} does not pin release ${manifest.version}.`);
   }
   const installer = manifest.installer;
@@ -55,7 +60,7 @@ export function check(packageRoot = root) {
   } catch {
     throw Error('Fill the package from a staged release first: node scripts/fill-release.mjs RELEASE_DIRECTORY');
   }
-  if (record.version !== `native-v${version}` ||
+  if (!matchesRelease(version, record.version) ||
       createHash('sha256').update(script).digest('hex') !== record.installer?.sha256) {
     throw Error('The filled release does not match this package. Fill it again.');
   }

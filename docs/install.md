@@ -12,11 +12,10 @@ The node runs on macOS 14 or later on Apple silicon, and on Linux on x86-64
 and ARM64 with glibc 2.34 or later (tested on Ubuntu 24.04 and Debian 12).
 Support for Intel Macs and Windows is planned.
 
-Each release of this repository is tagged `native-vX.Y.Z`, and its page on
-[Timneh releases](https://github.com/knotport-ai/timneh/releases) lists the
+Timneh releases use tags such as `v0.1.0`. The
+[release pages](https://github.com/knotport-ai/timneh/releases) list the
 platform archives and their SHA-256 checksums. The links below are for
-release `native-v0.1.0`. For another release, replace `native-v0.1.0` in
-the links and commands with its tag.
+`v0.1.0`. Use the matching tag and filenames for another release.
 
 The node download is free and is licensed under the
 [Timneh Node License](../LICENSE-NODE.md), included in each archive as
@@ -33,6 +32,10 @@ installs and starts your node.
 curl -fsSL https://knotport.com/install.sh | sh
 ```
 
+If you installed `native-v0.1.0`, run this install command again as the
+same user with the same Timneh home to switch to `v0.1.0` and keep your
+node data. The earlier updater cannot find the new tag.
+
 To install only the CLI and skill, pass `--client-only`. To skip the
 question about connecting your agents, pass `--no-connect`.
 
@@ -47,39 +50,39 @@ their expected SHA-256, and changes nothing.
 ### Install from a downloaded archive
 
 To check every file yourself, download these files from the release into
-one folder: the archive for your operating system and processor, its
-`.sha256` file, and `install-native.sh`. The release page lists the SHA-256
-of each file.
+one folder. Download the archive for your operating system and processor,
+`install-timneh.sh`, and the `.sha256` files for both.
 
 | Machine | Archive | Checksum |
 | --- | --- | --- |
-| macOS, Apple silicon | [timneh-node-native-v0.1.0-darwin-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-darwin-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-darwin-aarch64.tar.gz.sha256) |
-| Linux, ARM64 | [timneh-node-native-v0.1.0-linux-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-aarch64.tar.gz.sha256) |
-| Linux, x86-64 | [timneh-node-native-v0.1.0-linux-x86_64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-x86_64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-x86_64.tar.gz.sha256) |
+| macOS, Apple silicon | [timneh-v0.1.0-darwin-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-darwin-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-darwin-aarch64.tar.gz.sha256) |
+| Linux, ARM64 | [timneh-v0.1.0-linux-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-linux-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-linux-aarch64.tar.gz.sha256) |
+| Linux, x86-64 | [timneh-v0.1.0-linux-x86_64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-linux-x86_64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/timneh-v0.1.0-linux-x86_64.tar.gz.sha256) |
 
-The installer is [install-native.sh](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-native.sh), with its
-checksum in [install-native.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-native.sh.sha256).
-Check the archive and run the installer from that folder. This example is
-for macOS; use the Linux archive name on Linux.
+The installer is [install-timneh.sh](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/install-timneh.sh), with its
+checksum in [install-timneh.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/install-timneh.sh.sha256).
+Verify both files and run the installer from that folder. Use the Linux
+archive name when running this example on Linux.
 
 ```sh
-shasum -a 256 -c timneh-node-native-v0.1.0-darwin-aarch64.tar.gz.sha256
-sh install-native.sh native-v0.1.0 .
+shasum -a 256 -c install-timneh.sh.sha256
+shasum -a 256 -c timneh-v0.1.0-darwin-aarch64.tar.gz.sha256
+sh install-timneh.sh v0.1.0 .
 ```
 
-On Linux, `sha256sum -c` does the same check. Run `sh install-native.sh`
+On Linux, `sha256sum -c` does the same check. Run `sh install-timneh.sh`
 without arguments to list its options, which include `--client-only`,
 `--no-connect` and `--skill`. The installer also installs the context
 scanner archive of the release when it sits beside the node archive.
 
 To let one script choose the archive, check it and run the installer,
-download [install-from-github.sh](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-from-github.sh) and its
-checksum, [install-from-github.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-from-github.sh.sha256),
+download [install.sh](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/install.sh) and its
+checksum, [install.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/v0.1.0/install.sh.sha256),
 then check and run it.
 
 ```sh
-shasum -a 256 -c install-from-github.sh.sha256
-sh install-from-github.sh
+shasum -a 256 -c install.sh.sha256
+sh install.sh
 ```
 
 If the installer asks you to add its binary directory to `PATH`, do that

@@ -20,7 +20,7 @@ timneh install
 ```
 
 `timneh install` runs the install script of the Timneh release this package
-version names: package `X.Y.Z` installs `native-vX.Y.Z`. The
+version names: package `X.Y.Z` installs `vX.Y.Z`. The
 script downloads the node archive for this computer, checks it against the
 SHA-256 it carries, and installs it as your user. Nothing runs with `sudo`.
 Run `timneh install --dry-run` to see what it would download and run, and

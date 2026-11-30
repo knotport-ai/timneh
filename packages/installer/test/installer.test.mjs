@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { check, fill } from '../scripts/fill-release.mjs';
 
 const source = fileURLToPath(new URL('..', import.meta.url));
-const version = 'native-v0.1.0';
+const version = 'v0.1.0';
 const shipped = ['LICENSE', 'NOTICE', 'README.md', 'bin/timneh.mjs', 'package.json', 'release/install.sh',
   'release/release.json'];
 // Stands in for the release's install.sh: reports what it was given and fetches one file.
@@ -79,18 +79,34 @@ test('fill pins the release of the package version and refuses anything else', (
   assert.equal(readFileSync(join(root, 'release', 'install.sh'), 'utf8'), script);
   assert.deepEqual(check(root), record);
   const cases = [
+    [{ version: 'v0.2.0' }, /does not pin/],
     [{ version: 'native-v0.2.0' }, /does not pin/],
     [{ product: 'other' }, /not a Timneh release manifest/],
     [{ installer: { name: 'install.sh', size: 1, sha256: '0'.repeat(64) } }, /differs from the release manifest/],
-    [{ installer: { name: 'install-from-github.sh' } }, /does not list install.sh/],
+    [{ installer: { name: 'install-timneh.sh' } }, /does not list install.sh/],
   ];
   for (const [overrides, message] of cases) {
     assert.throws(() => fill(stagedRelease(join(directory, 'bad'), script, overrides), root), message);
   }
-  const other = script.replace(`version=${version}`, 'version=native-v9.9.9');
+  const other = script.replace(`version=${version}`, 'version=v9.9.9');
   assert.throws(() => fill(stagedRelease(join(directory, 'other'), other), root), /does not install/);
   writeFileSync(join(root, 'release', 'install.sh'), script + '# changed\n');
   assert.throws(() => check(root), /does not match/);
+});
+
+test('the legacy pinned release passes the prepack check and can launch', (t) => {
+  const copy = packageCopy(t, { filled: false });
+  const legacyVersion = `native-${version}`;
+  const legacyScript = script.replace(`version=${version}`, `version=${legacyVersion}`);
+  const staged = stagedRelease(copy.directory, legacyScript, { version: legacyVersion });
+  const record = fill(staged, copy.root);
+  assert.equal(record.version, legacyVersion);
+  assert.deepEqual(check(copy.root), record);
+  assert.deepEqual(launch(copy, ['--version']), {
+    code: 0,
+    stdout: `Timneh installer for ${legacyVersion}. Timneh is not installed yet.\n`,
+    stderr: '',
+  });
 });
 
 test('the packed package holds only the launcher, the install script and notices', { skip: process.platform === 'win32' },

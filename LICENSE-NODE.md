@@ -1,7 +1,8 @@
 # Timneh Node License
 
 This license covers the Timneh node release binaries published with this
-repository's releases: the `timneh-node-*` and `timneh-scanner-*` archives
+repository's releases: the `timneh-v*` (formerly `timneh-node-*`) and
+`timneh-scanner-*` archives
 and everything in them, other than the third-party components and other
 separately licensed parts that each archive's `licenses` folder names. It
 does not cover the source code in this repository, which is open source

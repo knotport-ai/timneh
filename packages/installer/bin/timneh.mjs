@@ -18,7 +18,7 @@ function fail(message, code = 1) {
   process.exit(code);
 }
 
-// The native command install-native.sh links, unless that link leads back here.
+// The native command install-timneh.sh links, unless that link leads back here.
 function nativeCommand(env) {
   const bin = env.TIMNEH_INSTALL_BIN && isAbsolute(env.TIMNEH_INSTALL_BIN)
     ? env.TIMNEH_INSTALL_BIN : join(env.HOME || homedir(), '.local', 'bin');
