@@ -1,0 +1,17 @@
+{
+  "name": "timneh",
+  "version": "0.1.0",
+  "description": "Installs the native Timneh node and CLI on macOS on Apple silicon and on glibc Linux",
+  "type": "module",
+  "bin": { "timneh": "bin/timneh.mjs" },
+  "files": ["bin/timneh.mjs", "release/install.sh", "release/release.json", "README.md", "LICENSE", "NOTICE"],
+  "os": ["darwin", "linux"],
+  "cpu": ["arm64", "x64"],
+  "engines": { "node": ">=18" },
+  "license": "Apache-2.0",
+  "scripts": {
+    "fill": "node scripts/fill-release.mjs",
+    "prepack": "node scripts/fill-release.mjs --check",
+    "test": "node --test test/installer.test.mjs"
+  }
+}
