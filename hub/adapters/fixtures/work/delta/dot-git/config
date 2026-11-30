@@ -1,0 +1,13 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+[remote "one"]
+	url = https://git.example.com/one/delta
+	fetch = +refs/heads/*:refs/remotes/one/*
+[remote "two"]
+	url = https://git.example.com/two/delta
+	fetch = +refs/heads/*:refs/remotes/two/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main

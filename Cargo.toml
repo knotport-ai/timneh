@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "adapters/kit",
+    "hub/adapters/claude-code-sessions",
+    "hub/adapters/codex-sessions",
+    "hub/adapters/connected-apps",
+    "hub/adapters/jsonl-sessions",
+    "hub/adapters/opencode-sessions",
+    "hub/adapters/antigravity-sessions",
+    "hub/adapters/kimi-sessions",
+    "hub/adapters/sandbox-checkpoints",
+    "hub/adapters/workbuddy-sessions",
+    "tools/adapter-check",
+    "examples/journal-adapter",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+publish = false
+repository = "https://github.com/knotport-ai/timneh"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+timneh-adapter-kit = { path = "adapters/kit" }
+# SQLite is compiled from source into the adapters that read databases, so
+# they need no system library.
+rusqlite = { version = "0.43", default-features = false, features = ["bundled"] }

@@ -1,0 +1,324 @@
+[
+  {
+    "id": "codex-sessions",
+    "crate": "codex-sessions",
+    "description": "Messages and tool activity from local rollout files.",
+    "name": "Codex sessions",
+    "reads": "The rollout files Codex keeps on this machine: what the person and the agents said, and which tools they used.",
+    "runs_on": "device",
+    "needs": {
+      "paths": ["~/.codex/sessions", "~/.codex/archived_sessions", "~/.codex/session_index.jsonl"],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message", "activity"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "claude-code-sessions",
+    "crate": "claude-code-sessions",
+    "description": "Messages and tool activity from local session files.",
+    "name": "Claude Code sessions",
+    "reads": "The session files Claude Code keeps on this machine: what the person and the agents said, and which tools they used.",
+    "runs_on": "device",
+    "needs": { "paths": ["~/.claude/projects"], "hosts": [], "access": [] },
+    "kinds": ["message", "activity", "event"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "workbuddy-sessions",
+    "crate": "workbuddy-sessions",
+    "description": "Messages, titles, and tool activity from local session files.",
+    "name": "WorkBuddy sessions",
+    "reads": "The session files WorkBuddy keeps on this machine: what the person and the agent said, and which tools the agent used.",
+    "runs_on": "device",
+    "needs": {
+      "paths": ["~/.workbuddy-ai/projects"],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message", "activity", "event"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "kimi-sessions",
+    "crate": "kimi-sessions",
+    "description": "Messages and tool activity from local conversation transcripts.",
+    "name": "Kimi desktop sessions",
+    "reads": "The conversation transcripts the Kimi desktop app keeps on this machine: what the person and the agent said, which tools the agent used, and each conversation's title and working directory.",
+    "runs_on": "device",
+    "needs": {
+      "paths": [
+        "~/Library/Application Support/kimi-desktop/daimon-share/daimon/agents",
+        "~/Library/Application Support/kimi-desktop/daimon-share/daimon/runtime/kimi-code/home/session_index.jsonl",
+        "~/Library/Application Support/kimi-desktop/kimi-agent/conversation-titles.json"
+      ],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message", "activity"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "opencode-sessions",
+    "crate": "opencode-sessions",
+    "description": "Messages and tool activity from the local opencode database.",
+    "name": "opencode sessions",
+    "reads": "The database opencode keeps on this machine: what the person and the agents said, and which tools they used.",
+    "runs_on": "device",
+    "needs": {
+      "paths": ["$XDG_DATA_HOME/opencode/opencode.db", "~/.local/share/opencode/opencode.db"],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message", "activity"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "antigravity-sessions",
+    "crate": "antigravity-sessions",
+    "description": "Messages from the local Antigravity conversation index.",
+    "name": "Antigravity conversations",
+    "reads": "The conversation index Antigravity keeps on this machine: what the person and the agent said in each conversation.",
+    "runs_on": "device",
+    "needs": {
+      "paths": ["~/.gemini/antigravity/conversation_summaries.db"],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "jsonl-sessions",
+    "crate": "jsonl-sessions",
+    "description": "Visible messages from supported JSONL transcripts.",
+    "name": "JSONL sessions",
+    "reads": "Visible text messages in per-session JSONL files within the selected storage folder.",
+    "runs_on": "device",
+    "needs": {
+      "paths": [
+        "projects/<workspace>/<session>.jsonl under the selected folder",
+        "projects/cloud/user-<session>/<session>.jsonl under the selected folder"
+      ],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "jsonl-local-sessions",
+    "crate": "jsonl-sessions",
+    "description": "Local chats, saved memory notes, and tasks.",
+    "name": "On-device app context",
+    "reads": "Visible messages, saved memory notes, and tasks stored in the selected folder.",
+    "runs_on": "device",
+    "needs": {
+      "paths": [
+        "projects/<workspace>/<session>.jsonl under the selected folder",
+        "projects/cloud/user-<session>/<session>.jsonl under the selected folder",
+        "memory/<note>.md under the selected folder",
+        "tasks/<bucket>/<task>.json under the selected folder"
+      ],
+      "hosts": [],
+      "access": []
+    },
+    "kinds": ["message", "document"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "sandbox-checkpoints",
+    "crate": "sandbox-checkpoints",
+    "description": "Progress notes explicitly saved by sandbox tasks.",
+    "name": "Sandbox checkpoints",
+    "reads": "Progress notes explicitly saved by tasks in a sandbox.",
+    "runs_on": "device",
+    "needs": { "paths": ["the local checkpoint folder"], "hosts": [], "access": [] },
+    "kinds": ["message"],
+    "profile": "Sessions",
+    "retention_days": null
+  },
+  {
+    "id": "linger",
+    "crate": "connected-apps",
+    "description": "Messages and selected resources from connected apps.",
+    "name": "Linger",
+    "reads": "Reads the data selected for each connected app.",
+    "runs_on": "any",
+    "needs": {
+      "paths": [],
+      "hosts": [
+        "api.calendly.com",
+        "api.canva.com",
+        "api.figma.com",
+        "api.github.com",
+        "api.higgsfield.ai",
+        "api.linear.app",
+        "api.notion.com",
+        "discord.com",
+        "graph.facebook.com",
+        "graph.microsoft.com",
+        "gmail.googleapis.com",
+        "meet.googleapis.com",
+        "oauth2.googleapis.com",
+        "open.feishu.cn",
+        "open.larksuite.com",
+        "public-api.granola.ai",
+        "queue.fal.run",
+        "slack.com",
+        "www.googleapis.com"
+      ],
+      "access": [
+        "A local file naming each resource to read",
+        "Read access and a local credential file for each selected resource"
+      ]
+    },
+    "kinds": ["message", "document", "event"],
+    "profile": null,
+    "retention_days": null,
+    "connectors": [
+      {
+        "id": "gmail",
+        "name": "Gmail",
+        "group": "Mail and chat",
+        "collects": "Messages in one label: plain text and selected headers.",
+        "setup": "A Google OAuth credential file with gmail.readonly."
+      },
+      {
+        "id": "slack",
+        "name": "Slack",
+        "group": "Mail and chat",
+        "collects": "Top-level messages and broadcast replies in one channel.",
+        "setup": "A bot token file with channel history access; add the bot to the channel."
+      },
+      {
+        "id": "outlook-mail",
+        "name": "Outlook mail",
+        "group": "Productivity",
+        "collects": "One message: subject, text, sender and time.",
+        "setup": "A Microsoft Graph token file with Mail.Read."
+      },
+      {
+        "id": "outlook-calendar",
+        "name": "Outlook calendar",
+        "group": "Productivity",
+        "collects": "One event: subject, preview, times, location and organizer.",
+        "setup": "A Microsoft Graph token file with Calendars.Read."
+      },
+      {
+        "id": "google-calendar",
+        "name": "Google Calendar",
+        "group": "Productivity",
+        "collects": "One event: title, description, status, location and times.",
+        "setup": "A Google OAuth credential file with calendar.events.readonly."
+      },
+      {
+        "id": "google-drive",
+        "name": "Google Drive",
+        "group": "Productivity",
+        "collects": "One file: name, type, changes, and a Google Doc's text.",
+        "setup": "A Google OAuth credential file with drive.readonly."
+      },
+      {
+        "id": "google-meet",
+        "name": "Google Meet",
+        "group": "Productivity",
+        "collects": "One meeting record: start, end and space.",
+        "setup": "A Google OAuth credential file with meetings.space.readonly."
+      },
+      {
+        "id": "calendly",
+        "name": "Calendly",
+        "group": "Productivity",
+        "collects": "One scheduled event: name, times, status and location type.",
+        "setup": "A token file with scheduled_events:read."
+      },
+      {
+        "id": "canva",
+        "name": "Canva",
+        "group": "Productivity",
+        "collects": "One design: title, times and page count.",
+        "setup": "A token file with design:meta:read."
+      },
+      {
+        "id": "github",
+        "name": "GitHub",
+        "group": "Work",
+        "collects": "One issue or pull request: title, description and state.",
+        "setup": "A fine-grained token file with Issues or Pull requests read access."
+      },
+      {
+        "id": "notion",
+        "name": "Notion",
+        "group": "Work",
+        "collects": "One page as Markdown.",
+        "setup": "A connection token file with Read content, shared with the page."
+      },
+      {
+        "id": "discord",
+        "name": "Discord",
+        "group": "Work",
+        "collects": "The text of one message.",
+        "setup": "A bot token file with View Channel and Read Message History."
+      },
+      {
+        "id": "figma",
+        "name": "Figma",
+        "group": "Work",
+        "collects": "One design node: name, type and its text.",
+        "setup": "A personal access token file with file_content:read."
+      },
+      {
+        "id": "linear",
+        "name": "Linear",
+        "group": "Work",
+        "collects": "One issue: title, description and state.",
+        "setup": "A read-only API key file, or an OAuth token with read."
+      },
+      {
+        "id": "facebook",
+        "name": "Facebook pages",
+        "group": "Work",
+        "collects": "The text of one published Page post.",
+        "setup": "A Page access token file with pages_read_engagement."
+      },
+      {
+        "id": "granola",
+        "name": "Granola",
+        "group": "Work",
+        "collects": "One note's title and summary.",
+        "setup": "An API key file with access to the note."
+      },
+      {
+        "id": "lark-mail",
+        "name": "Lark mail",
+        "group": "Work",
+        "collects": "One mailbox message: subject and text.",
+        "setup": "A user access token file with mailbox message read access."
+      },
+      {
+        "id": "higgsfield",
+        "name": "Higgsfield",
+        "group": "Media jobs",
+        "collects": "The status of one media request.",
+        "setup": "An API key file."
+      },
+      {
+        "id": "fal",
+        "name": "fal.ai",
+        "group": "Media jobs",
+        "collects": "The status of one queue request.",
+        "setup": "An API key file."
+      }
+    ]
+  }
+]

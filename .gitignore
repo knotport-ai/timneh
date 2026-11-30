@@ -1,0 +1,15 @@
+/target/
+node_modules/
+__pycache__/
+*.py[cod]
+*.tgz
+.DS_Store
+.checks-private-patterns
+.env
+.env.*
+!.env.example
+*.log
+*.sha256
+*.sha-256
+*.sha_256
+[Ss][Hh][Aa]256[Ss][Uu][Mm]*

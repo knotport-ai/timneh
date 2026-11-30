@@ -1,0 +1,2 @@
+# Historical cursors store byte offsets and hashes for these fixture files.
+hub/adapters/fixtures/**/*.jsonl text eol=lf

@@ -1,0 +1,15 @@
+[package]
+name = "antigravity-sessions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "timneh-adapter-antigravity-sessions"
+path = "src/main.rs"
+
+[dependencies]
+timneh-adapter-kit = { workspace = true, features = ["sqlite"] }
