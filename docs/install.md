@@ -14,8 +14,9 @@ Support for Intel Macs and Windows is planned.
 
 Each release of this repository is tagged `native-vX.Y.Z`, and its page on
 [Timneh releases](https://github.com/knotport-ai/timneh/releases) lists the
-platform archives and their SHA-256 checksums. In the commands below,
-replace `VERSION` with the tag of the release you install.
+platform archives and their SHA-256 checksums. The links below are for
+release `native-v0.1.0`. For another release, replace `native-v0.1.0` in
+the links and commands with its tag.
 
 The node download is free and is licensed under the
 [Timneh Node License](../LICENSE-NODE.md), included in each archive as
@@ -45,21 +46,41 @@ their expected SHA-256, and changes nothing.
 
 ### Install from a downloaded archive
 
-To check every file yourself, download these three files from the release
-page into one folder: the archive for your operating system and processor,
-named `timneh-node-VERSION-PLATFORM.tar.gz`, its `.sha256` file, and
-`install-native.sh`. The release page lists the SHA-256 of each file.
-Check the archive and run the installer from that folder.
+To check every file yourself, download these files from the release into
+one folder: the archive for your operating system and processor, its
+`.sha256` file, and `install-native.sh`. The release page lists the SHA-256
+of each file.
+
+| Machine | Archive | Checksum |
+| --- | --- | --- |
+| macOS, Apple silicon | [timneh-node-native-v0.1.0-darwin-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-darwin-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-darwin-aarch64.tar.gz.sha256) |
+| Linux, ARM64 | [timneh-node-native-v0.1.0-linux-aarch64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-aarch64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-aarch64.tar.gz.sha256) |
+| Linux, x86-64 | [timneh-node-native-v0.1.0-linux-x86_64.tar.gz](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-x86_64.tar.gz) | [.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/timneh-node-native-v0.1.0-linux-x86_64.tar.gz.sha256) |
+
+The installer is [install-native.sh](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-native.sh), with its
+checksum in [install-native.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-native.sh.sha256).
+Check the archive and run the installer from that folder. This example is
+for macOS; use the Linux archive name on Linux.
 
 ```sh
-shasum -a 256 -c timneh-node-VERSION-PLATFORM.tar.gz.sha256
-sh install-native.sh VERSION .
+shasum -a 256 -c timneh-node-native-v0.1.0-darwin-aarch64.tar.gz.sha256
+sh install-native.sh native-v0.1.0 .
 ```
 
 On Linux, `sha256sum -c` does the same check. Run `sh install-native.sh`
 without arguments to list its options, which include `--client-only`,
 `--no-connect` and `--skill`. The installer also installs the context
 scanner archive of the release when it sits beside the node archive.
+
+To let one script choose the archive, check it and run the installer,
+download [install-from-github.sh](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-from-github.sh) and its
+checksum, [install-from-github.sh.sha256](https://github.com/knotport-ai/timneh/releases/download/native-v0.1.0/install-from-github.sh.sha256),
+then check and run it.
+
+```sh
+shasum -a 256 -c install-from-github.sh.sha256
+sh install-from-github.sh
+```
 
 If the installer asks you to add its binary directory to `PATH`, do that
 before running the Timneh CLI. The directory is `~/.local/bin` unless you
@@ -233,32 +254,11 @@ the client's skills directory. Confirm that `timneh/` contains `SKILL.md`,
 `LICENSE`, `playbooks/`, and `references/`. Reload the client's skill list
 if needed.
 
-### Install the skill from its archive
+### Install the skill with the installer
 
-Each release lists `timneh-skill-VERSION.zip` and its `.sha256` file. The
-archive holds one folder, `timneh`, which is the whole skill. Its address
-is `https://github.com/knotport-ai/timneh/releases/download/VERSION/timneh-skill-VERSION.zip`.
-Use one of three ways.
-
-- Tell your agent, with the address and SHA-256 from the release page:
-
-  > Download the Timneh skill from ADDRESS, check that its SHA-256 is
-  > DIGEST, and unpack its timneh folder into your skills folder. Then use
-  > the Timneh skill to set up Timneh for me.
-
-- Unpack it yourself into `~/.codex/skills` for Codex or
-  `~/.claude/skills` for Claude Code. If a `timneh` folder is already
-  there, remove it first.
-
-  ```sh
-  shasum -a 256 -c timneh-skill-VERSION.zip.sha256
-  unzip timneh-skill-VERSION.zip -d ~/.claude/skills
-  ```
-
-- Let the installer add it: pass `--skill codex`, `--skill claude` or
-  `--skill all`. Without `--skill` it goes to `~/.agents/skills/timneh`.
-
-To build the archive from this repository, run
+Pass `--skill codex`, `--skill claude` or `--skill all` to the installer to
+add the skill to those agents. Without `--skill` it goes to
+`~/.agents/skills/timneh`. To pack the skill yourself, run
 `python3 scripts/package_skill.py VERSION OUTPUT_DIRECTORY`. The same
 `skill/` folder always packs to the same bytes.
 
