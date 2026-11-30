@@ -67,8 +67,7 @@ Public access makes the MCP endpoint of a native node on this machine
 reachable from the internet through the relay the node uses, at
 `https://<node-id>.<relay suffix>/mcp`, the address
 `timneh node public status` reports, so these surfaces can use it. It is
-off by default and works on macOS and Linux nodes only; Windows nodes do
-not support it yet. The owner's guide is
+off by default and works on macOS and Linux nodes. The owner's guide is
 [Use your node from a phone app](https://github.com/knotport-ai/timneh/blob/main/docs/public-access.md).
 
 Turning it on and approving a connection are each the person's own act.

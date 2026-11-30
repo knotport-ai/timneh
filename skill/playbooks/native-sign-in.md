@@ -20,8 +20,7 @@ owner's account on that host. Otherwise Workbench shows
 host, with the same custom `TIMNEH_NODE_HOME` if set, and opens the link it
 prints. Local owner sign-in requires no email or password and grants no
 agent access. If Workbench reports a used or expired link, run
-`timneh node open` again. A Windows node offers neither `timneh node open`
-nor local owner sign-in yet; use the recovery below.
+`timneh node open` again.
 
 ## Recover with email and password
 
@@ -29,7 +28,7 @@ For recovery, give the person the reported Workbench URL with
 `/sign-in?method=password`. The person uses their existing account. If they need the native
 setup credentials, give the absolute path to `data/default-account.env`
 under the exact native home. The default home is `$HOME/.timneh/node` on
-macOS and Linux or `%LOCALAPPDATA%\Timneh\Node` on Windows. The person opens
+macOS and Linux. The person opens
 the file locally and enters `TIMNEH_DEFAULT_EMAIL` and
 `TIMNEH_DEFAULT_PASSWORD` in Workbench. Keep both values out of terminal
 output and chat.

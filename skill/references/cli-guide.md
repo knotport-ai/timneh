@@ -1,6 +1,6 @@
 # Match a request to the CLI
 
-Use the command family that matches the owner's intent. Check the installed command's help for its arguments and available features. The table lists command families across platforms. Check the Windows availability notes below before choosing a command. Commands with children may also have a default action, such as listing profiles. The device's CLI version and the node's available operations can differ.
+Use the command family that matches the owner's intent. Check the installed command's help for its arguments and available features. Commands with children may also have a default action, such as listing profiles. The device's CLI version and the node's available operations can differ.
 
 | Root command | Subcommands | When to use it |
 | --- | --- | --- |
@@ -43,17 +43,6 @@ Use the command family that matches the owner's intent. Check the installed comm
 | `discovery` | `on`, `off`, `status`, `list`, `start`, `restart` | Find signed identities announcing on this LAN now, or control the local discovery worker. A contact missing from its list is still a contact. |
 | `peer` | `send`, `broadcast`, `broadcast-status` | Deliver a message or check each selected broadcast recipient's receipt. A recipient may be a contact's exact name or fingerprint start. Follow [messages.md](../playbooks/messages.md). |
 | `file` | `send`, `list`, `show`, `accept`, `decline`, `withdraw`, `export`, `remove` | Offer one file to a paired contact, follow a transfer, or accept, decline, withdraw, export or remove one on the owner's word. `send`, `accept`, `decline` and `remove` take `--yes` so the system prompt asks the owner. Follow [files.md](../playbooks/files.md). |
-
-On Windows, use `timneh node status` for the local runtime, `timneh whoami`
-for a signed-in session, and `timneh hub search` or `timneh hub install`
-for adapters. The Windows CLI supports node start, stop, restart, backup
-and update. Upgrading from a release directory is available on macOS and Linux.
-Windows nodes do not support public access yet.
-Use the collection playbook to enroll a Hub adapter on Windows and verify its upload.
-Windows lacks the private-sessions migration, starting and stopping background
-collection, agent connection, home routing, discovery, pairing, file, device,
-place, environment, notice, secret, context-review, thread and run commands.
-Only the review-facts operation is available under task on Windows.
 
 ## Offer the next useful step
 

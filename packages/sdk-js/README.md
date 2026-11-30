@@ -9,8 +9,7 @@ TypeScript declarations and has no npm dependencies. It requires Node.js 22
 or newer and a trusted installed Timneh CLI. Connection and entry operations
 require JSON output for `whoami` and `call`. Collector methods require
 `collect` support and use the host's native owner prompt for enrollment. The
-collector workflow targets native Timneh on macOS or Linux. Windows CLI
-interop has not been verified. The CLI owns sign-in and token refresh. The SDK uses a
+collector workflow targets native Timneh on macOS or Linux. The CLI owns sign-in and token refresh. The SDK uses a
 saved session selected by its full node address.
 
 ```sh

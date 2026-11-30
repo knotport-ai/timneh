@@ -14,45 +14,16 @@ with `timneh collect adapters`.
 An adapter installation request ends at installation and discovery. For an
 enrollment request, continue with the source settings and device approval.
 
-## Windows local collection
-
-For “Install the Codex adapter on this PC and start collecting,” work on the
-Windows device that holds the chats. Use the same CLI configuration throughout.
-
-1. Run `timneh hub search codex` and `timneh hub install codex-sessions`.
-   Verify discovery with `timneh collect adapters`. Stop here for an
-   installation-only request.
-2. Run `timneh whoami` to verify the selected owner and node. Check
-   `timneh collect status --json`. If registration is missing, run
-   `timneh collect init` and verify the registered node before enrollment.
-3. Preview `timneh collect add codex-sessions` in a non-interactive session.
-   Verify the folder, kinds of records, destination profile and retention.
-   If a custom folder is needed, include its adapter setting in the preview.
-   Submit the same plan with `--yes`, as in `timneh collect add codex-sessions --yes`
-   for the unchanged default scope. The owner approves this in the Windows
-   dialog. A declined or unavailable dialog ends enrollment.
-4. Run `timneh collect list --json` to find the source ID. If no worker is
-   running, use `timneh collect run --source <source-id> --once` to check the
-   first upload. For ongoing collection, use `timneh collect install --yes`
-   after source approval. The owner confirms startup separately in the
-   Windows dialog. Reuse the worker and login task if present. Honor an
-   earlier decision to keep background collection off.
-5. Check `timneh collect status --json` for the scheduled task, running worker
-   and source's last upload. Use `timneh call adapter_inventory --json` to match
-   the collector ID and adapter and read its retained `records` count, also
-   shown in **Hub > Installed**. Report the upload status and retained
-   count. An empty input can have zero records.
-
-For “Pause this source on this PC,” match the exact `collector_id` and
+For “Pause this source on this device,” match the exact `collector_id` and
 adapter in `timneh call adapter_inventory --json`. Pause only that pair.
 
-```powershell
+```sh
 timneh call adapter_collection_set collector_id=<collector-id> adapter=codex-sessions enabled=false --json
 ```
 
 For an explicit resume, use the same device and adapter.
 
-```powershell
+```sh
 timneh call adapter_collection_set collector_id=<collector-id> adapter=codex-sessions enabled=true --json
 ```
 
@@ -60,7 +31,7 @@ These actions preserve the existing source, approval scope, cursor and
 records. Recheck the inventory for the selected pair's `enabled` state
 and retained count. To verify an upload after resuming, also check local
 collector status. Workbench offers the same device and adapter switch.
-For “Stop collecting at login on this PC,” use `timneh collect uninstall`.
+For “Stop collecting at login on this device,” use `timneh collect uninstall`.
 
 ## Default local chat collection during setup
 
@@ -73,7 +44,7 @@ and known refusals. A request limited to client installation, the skill,
 files, the node, a connection, status or sign-in ends at that result.
 
 1. Identify the actual client and device with [client-host.md](../references/client-host.md). Verify the
-   personal home with [node-selection.md](node-selection.md) where supported. On Windows use `timneh whoami`.
+   personal home with [node-selection.md](node-selection.md) where supported.
    Compare that home with `timneh collect status`, installed programs in
    `timneh collect adapters`, and existing sources in `timneh collect list`
    if registered. Report collection as pending if the home or owner
@@ -110,7 +81,7 @@ files, the node, a connection, status or sign-in ends at that result.
    When the intended scope is unclear, ask specifically about those
    records before preparing the approval batch.
 5. For an approved source, reuse the running collector and its login job.
-   On macOS or Windows, follow Turning collecting on below only if the person has
+   On macOS, follow Turning collecting on below only if the person has
    not disabled collection and installing would replace neither a login
    job nor a running collector. If the host lacks supported background
    collection, report the limitation.
@@ -236,8 +207,7 @@ grants before attempting the move again.
    Add `--yes` to request one system review for an already specified scope.
    Adding a source that already exists again only updates its program: it
    takes no `--profile`, `--set` or `--keep-days` (the tool refuses them).
-4. On macOS, use `timneh collect install` for collection at login. On Windows,
-   follow Windows local collection above. Check the selected node and `timneh collect status` first. Install only after
+4. On macOS, use `timneh collect install` for collection at login. Check the selected node and `timneh collect status` first. Install only after
    source approval, when no login job or running collector would be
    replaced and collection has not been disabled by the person. Check
    `timneh collect status` afterwards.

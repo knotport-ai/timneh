@@ -22,9 +22,7 @@ This lookup is local only. A verified match provides a peer address and,
 when available, the local Workbench route and configuration directory.
 Keep that selection for the request. If the local identity cannot be
 verified, report the failure before using a connector. Use the complete
-multiaddress when more than one local node is available. On Windows, use
-local native status for readiness. Home resolution requires a compatible
-macOS or Linux CLI.
+multiaddress when more than one local node is available.
 
 On a second device, verify LAN access using the full multiaddress
 obtained from the node owner through a trusted channel:

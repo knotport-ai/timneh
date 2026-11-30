@@ -18,8 +18,7 @@ request ends at verified readiness.
    Verify local readiness and resolve the node address with
    [node-selection.md](node-selection.md).
    For local or LAN-only setup, verify the route to the intended node
-   before checking sign-in. On Windows, use `timneh whoami` to identify the
-   signed-in session when home routing is unavailable.
+   before checking sign-in.
    If the intended home is unclear, ask "Do you already have a Timneh node
    to connect to, or should we create one on this device?" When adding a
    client, reuse the existing node and ask for its address only if unknown.
@@ -95,8 +94,7 @@ On the node's own device, run `timneh node status --json` for the intended
 home and confirm its loopback Workbench loads. Report the peer address
 and a clickable `/sign-in` link on that Workbench URL. On macOS and Linux,
 the person selects **Continue as local owner** there and the same tab signs
-in. Follow [native-sign-in.md](native-sign-in.md) if Workbench shows a command, for a Windows
-node, for recovery or for a separate CLI sign-in. For LAN access checks, follow
+in. Follow [native-sign-in.md](native-sign-in.md) if Workbench shows a command, for recovery or for a separate CLI sign-in. For LAN access checks, follow
 [node-selection.md](node-selection.md) after verifying local readiness.
 
 When reporting a new node, tell the person that while it runs it keeps one
