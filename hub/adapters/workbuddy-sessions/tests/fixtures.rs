@@ -16,7 +16,11 @@ const BIN: &str = env!("CARGO_BIN_EXE_timneh-adapter-workbuddy-sessions");
 
 fn copy_dir(from: &Path, to: &Path) {
     fs::create_dir_all(to).unwrap();
-    for e in fs::read_dir(from).unwrap().flatten() {
+    // Sessions are read oldest created first, so copy in a fixed order:
+    // directory order differs between systems.
+    let mut entries: Vec<_> = fs::read_dir(from).unwrap().flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for e in entries {
         let p = e.path();
         if p.is_dir() {
             copy_dir(&p, &to.join(e.file_name()));
