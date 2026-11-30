@@ -9,6 +9,12 @@ something in one, or for a machine at a cloud provider. Run
 places cannot be managed here, only by the person's agent on their own
 device or in a place that has joined.
 
+Not in the first release: bringing up a sandbox or a machine at a cloud
+provider, and joining a private network. Do not offer either, and do not
+follow the sections "Bringing a sandbox up", "A machine at a cloud
+provider" and "Joining the person's own network" below. If the person asks
+for one, say it is planned and not available yet.
+
 ## How the person confirms
 
 - `environment up`, `environment down` and `place remove`: run them first

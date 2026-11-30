@@ -1,6 +1,6 @@
 ---
 name: timneh
-description: Personal memory and node collaboration across a person's agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Also use it to continue earlier work, save a task checkpoint, record verified progress on authorized work, or export a task. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, or help with setups, sandboxes and machines. Use it for passwords, keys and tokens kept as secrets. Also use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
+description: Personal memory and node collaboration across a person's agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Also use it to continue, checkpoint or export a task, or record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, or help with setups, sandboxes and machines. Use it for passwords, keys and tokens kept as secrets. Also use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Use it to check for and install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
 ---
 
 # Timneh
@@ -12,6 +12,8 @@ Follow [playbooks/node-selection.md](playbooks/node-selection.md) to verify the 
 Use [playbooks/pair-inbox.md](playbooks/pair-inbox.md) for existing-node requests and [playbooks/pair.md](playbooks/pair.md) for invitations, identity and discovery.
 Use [playbooks/contacts.md](playbooks/contacts.md) for paired contacts and for which nodes are around: contacts first, then discovery.
 Use [playbooks/files.md](playbooks/files.md) to send a file to a paired contact and for a file a contact offers.
+
+Follow [Updates](playbooks/updates.md) for the daily release check and when the owner asks to check for or install a Timneh update.
 
 Timneh provides MCP tools for context, threads, messages, tasks, environments,
 groups and node management. A tool name can carry a prefix such as
@@ -170,7 +172,7 @@ the collector was off (`timneh collect status`, [playbooks/collecting.md](playbo
 When the work needs a place other than the current folder or the person names
 one, call `environment_list(purpose)`, then `environment_get(name, purpose)`.
 A `kind` is `folder` (a path on a device), `host` (by its `ssh` name) or
-`sandbox` (made at a provider). Secrets appear by `name` and `use` only; never
+`sandbox` (made at a provider, which the first release cannot do). Secrets appear by `name` and `use` only; never
 copy one into entries. Sessions held in one: `thread_list(environment)`. To
 pick, change, remove or reach one: [playbooks/places.md](playbooks/places.md).
 
@@ -285,6 +287,7 @@ A refused call returns `error` with `code`, `message` and `request_id`.
   category, text too long, `data` failing the schema). Fix it and retry once.
 - `not_found`: the entry is missing, archived or hidden from you; search again.
 - `budget_exceeded`: required task content exceeds the budget. Retry only with a larger valid budget.
+- `unsupported_installation`: use the update method for the selected installation.
 - `unsupported_version`: use a client and node that support the same task format.
 - `append_only`: this type cannot be updated; archive it, write a new one.
 - `conflict`: the entry's state forbids it (archived, say); search again once.
