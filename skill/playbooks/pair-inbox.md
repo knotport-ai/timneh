@@ -7,8 +7,8 @@ When the owner asks which nodes are around or who they are paired with, use [con
 
 ## Name the contact
 
-Before you approve a request, send one or accept an invitation, ask "What
-do you want to call this contact?" Suggest the name part of an address
+Use the contact name the owner gave in their request. If they gave no name,
+ask "What do you want to call this contact?" Suggest the name part of an address
 the contact's owner chose, never of a generated `node-<hex>.localhost`
 one. Pass the answer with `--name`. The owner may skip the question:
 leave out `--name`, and the contact works unnamed, shown by its chosen
@@ -30,7 +30,28 @@ Relay what the CLI reports about the name plainly:
   refreshed." No second contact
   was added, and a contact that has a name keeps it. Say so.
 
-## Send a pairing request
+## Pair through a relay using a public address
+
+A node's public pairing address is its full signing-root fingerprint, shown
+by `timneh pair identity`. Use the address the owner received from the
+intended contact. For a request to pair through the relay, use the
+sender's selected home and the contact name the owner supplied.
+
+```sh
+timneh pair send PUBLIC_ADDRESS --relay --name Alex --comment "I would like to pair our nodes." --json
+```
+
+This route works across networks with LAN discovery off. Both nodes must
+be online with a compatible relay in common. If the installed CLI lacks
+`--relay`, explain which upgrade is needed. If delivery is uncertain,
+keep the original request ID and follow the retry instruction.
+
+A queued receipt means the recipient has the request in their pairing
+inbox. The recipient reviews it and approves on their own device. The
+sender's node retrieves the signed decision automatically. Report mutual
+pairing when `timneh pair sent REQUEST_ID --json` reports the confirmed state.
+
+## Send a pairing request on the LAN
 
 To find a node to pair with on the owner's network, run:
 
