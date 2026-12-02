@@ -83,10 +83,8 @@ impl From<Problem> for Error {
     }
 }
 
-/// How long one connection waits for a lock.
-const BUSY_TIMEOUT: Duration = Duration::from_millis(250);
-/// Pauses before the attempts after the first.
-const BACKOFF_MS: [u64; 4] = [50, 100, 200, 400];
+/// Pauses before the attempts after the first, adding up to 1.95 seconds.
+const BACKOFF_MS: [u64; 7] = [50, 100, 200, 400, 400, 400, 400];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Mode {
@@ -218,7 +216,9 @@ impl Store {
             | OpenFlags::SQLITE_OPEN_URI
             | OpenFlags::SQLITE_OPEN_NO_MUTEX;
         let conn = Connection::open_with_flags(uri(&self.path, params), flags)?;
-        conn.busy_timeout(BUSY_TIMEOUT)?;
+        // Retry at the transaction boundary. SQLite's own busy handler
+        // counts requested sleeps and can wait much longer on a coarse timer.
+        conn.busy_timeout(Duration::ZERO)?;
         conn.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
         conn.pragma_update(None, "query_only", true)?;
         conn.pragma_update(None, "temp_store", "memory")?;
@@ -228,9 +228,14 @@ impl Store {
     /// Runs `f` in one read transaction and returns what it returned.
     /// Tries again while the database is busy or locked, for about two
     /// seconds, so `f` may run more than once.
-    pub fn read<T>(
+    pub fn read<T>(&self, f: impl FnMut(&Connection) -> rusqlite::Result<T>) -> Result<T, Problem> {
+        self.read_with_backoff(f, std::thread::sleep)
+    }
+
+    fn read_with_backoff<T>(
         &self,
         mut f: impl FnMut(&Connection) -> rusqlite::Result<T>,
+        mut pause: impl FnMut(Duration),
     ) -> Result<T, Problem> {
         let mut plain = false;
         let mut pauses = BACKOFF_MS.iter();
@@ -240,7 +245,7 @@ impl Store {
                 Err(Retry::Fail(p)) => return Err(p),
                 Err(Retry::Plain) if !plain => plain = true,
                 Err(Retry::Plain | Retry::Again) => match pauses.next() {
-                    Some(ms) => std::thread::sleep(Duration::from_millis(*ms)),
+                    Some(ms) => pause(Duration::from_millis(*ms)),
                     None => return Err(Problem::Busy),
                 },
             }

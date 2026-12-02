@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 use super::*;
 
 fn dir(name: &str) -> PathBuf {
@@ -120,13 +118,37 @@ fn a_locked_database_fails_cleanly() {
     w.execute_batch("BEGIN EXCLUSIVE; INSERT INTO t (v) VALUES ('pending')")
         .unwrap();
     let store = Store::new(&db);
-    let t = Instant::now();
-    assert_eq!(count(&store), Err(Problem::Busy));
-    assert!(t.elapsed() < Duration::from_secs(4), "{:?}", t.elapsed());
+    let mut pauses = Vec::new();
+    assert_eq!(
+        store.read_with_backoff(
+            |c| c.query_row("SELECT count(*) FROM t", [], |r| r.get::<_, i64>(0)),
+            |delay| pauses.push(delay),
+        ),
+        Err(Problem::Busy)
+    );
+    assert_eq!(
+        pauses,
+        [50, 100, 200, 400, 400, 400, 400].map(Duration::from_millis)
+    );
     let e: Error = Problem::Busy.into();
     assert_eq!(e.code, "source_busy");
-    w.execute_batch("ROLLBACK").unwrap();
-    assert_eq!(count(&store), Ok(1));
+    let mut pauses = Vec::new();
+    assert_eq!(
+        store.read_with_backoff(
+            |c| c.query_row("SELECT count(*) FROM t", [], |r| r.get::<_, i64>(0)),
+            |delay| {
+                pauses.push(delay);
+                w.execute_batch("ROLLBACK").unwrap();
+            },
+        ),
+        Ok(1)
+    );
+    assert_eq!(pauses, [Duration::from_millis(50)]);
+    assert_eq!(
+        store.read(|c| c.pragma_query_value(None, "busy_timeout", |r| r.get::<_, i64>(0))),
+        Ok(0),
+        "SQLite must leave lock waiting to the transaction retry loop"
+    );
 }
 
 #[test]
