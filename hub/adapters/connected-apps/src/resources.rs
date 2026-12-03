@@ -123,11 +123,10 @@ impl Adapter for Linger {
         let mut first_error = None;
         let mut checkpointed = false;
         while !call.full() && !call.stopping() && Instant::now() < deadline {
-            let result = http::with_deadline(deadline, || {
-                cursor.step(&selection, |entry, state| {
+            let (result, deadline_reached) =
+                cursor.step_before_deadline(&selection, deadline, |entry, state| {
                     entry.poll(state, &mut CollectionBatch { call, deadline })
-                })
-            })?;
+                })?;
             if let Step::Failed(error) = result {
                 first_error.get_or_insert(error);
             }
@@ -151,6 +150,9 @@ impl Adapter for Linger {
             }
             cursor.write(call, true)?;
             checkpointed = true;
+            if deadline_reached {
+                break;
+            }
         }
         if !checkpointed {
             cursor.write(call, true)?;
@@ -683,6 +685,18 @@ impl Cursor {
             }
         }
         Ok(cursor)
+    }
+
+    fn step_before_deadline(
+        &mut self,
+        selection: &Selection,
+        deadline: Instant,
+        poll: impl FnOnce(&Entry, &mut SourceState) -> Result<bool, Error>,
+    ) -> Result<(Step, bool), Error> {
+        http::with_deadline(deadline, || {
+            let step = self.step(selection, poll)?;
+            Ok((step, http::remaining_time() == Some(Duration::ZERO)))
+        })
     }
 
     fn step(

@@ -211,23 +211,24 @@ impl Batch for Output {
     }
 }
 
-#[test]
-fn mixed_sources_keep_independent_progress_through_limits_and_failures() {
-    use std::fs::{self, OpenOptions};
+struct TemporaryCredential(std::path::PathBuf);
+
+impl Drop for TemporaryCredential {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+fn temporary_credential() -> TemporaryCredential {
+    use std::fs::OpenOptions;
     use std::io::Write;
     use std::time::SystemTime;
 
-    struct TemporaryFile(std::path::PathBuf);
-    impl Drop for TemporaryFile {
-        fn drop(&mut self) {
-            let _ = fs::remove_file(&self.0);
-        }
-    }
     let serial = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let file = TemporaryFile(std::env::temp_dir().join(format!("linger-fixture-{serial}")));
+    let file = TemporaryCredential(std::env::temp_dir().join(format!("linger-fixture-{serial}")));
     let mut writer = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -245,7 +246,12 @@ fn mixed_sources_keep_independent_progress_through_limits_and_failures() {
     )
     .unwrap();
     drop(writer);
+    file
+}
 
+#[test]
+fn mixed_sources_keep_independent_progress_through_limits_and_failures() {
+    let file = temporary_credential();
     let entries: Vec<_> = [
         ("a-mail", "gmail-label", "INBOX"),
         ("b-chat", "slack-channel", "C123"),
@@ -353,6 +359,109 @@ fn mixed_sources_keep_independent_progress_through_limits_and_failures() {
                 .filter_map(|record| record.text.as_deref())
                 .collect();
             assert_eq!(text, ["m1", "issue", "m2", "chat"]);
+        },
+    );
+}
+
+#[test]
+fn gmail_rate_limit_checkpoints_the_round_and_retries_the_pending_message() {
+    let file = temporary_credential();
+    let selection = Selection::parse(json!({"resources": [{
+        "name": "a-mail", "kind": "gmail-label", "id": "INBOX", "credential_file": file.0
+    }, {
+        "name": "b-issue", "kind": "github-issue", "id": "example/demo/1", "credential_file": file.0
+    }]}))
+    .unwrap();
+    let mut first_attempt = true;
+    let mut list_requests = 0;
+    http::with_fixture(
+        Box::new(move |url, query| {
+            let value = match url {
+                "https://oauth2.googleapis.com/token" => json!({"access_token": "fixture"}),
+                "https://gmail.googleapis.com/gmail/v1/users/me/profile" => {
+                    json!({"emailAddress": "fixture@example.test", "historyId": "10"})
+                }
+                "https://gmail.googleapis.com/gmail/v1/users/me/messages" => {
+                    list_requests += 1;
+                    assert_eq!(list_requests, 1);
+                    json!({"messages": [{"id": "m1"}, {"id": "m2"}]})
+                }
+                "https://gmail.googleapis.com/gmail/v1/users/me/messages/m1"
+                | "https://gmail.googleapis.com/gmail/v1/users/me/messages/m2" => {
+                    let id = url.rsplit('/').next().unwrap();
+                    if id == "m2" && query.contains(&("format", "full")) && first_attempt {
+                        first_attempt = false;
+                        let mut error = http::HttpError::for_status(429);
+                        error.retry_after = Some(Duration::from_secs(60));
+                        return Err(error);
+                    }
+                    json!({
+                        "labelIds": ["INBOX"], "threadId": "mail-thread",
+                        "internalDate": "1700000000123", "snippet": id,
+                    })
+                }
+                "https://api.github.com/repos/example/demo/issues/1" => {
+                    json!({"number": 1, "id": 123, "title": "Issue fixture"})
+                }
+                _ => panic!("unexpected fixture request"),
+            };
+            Ok(value)
+        }),
+        || {
+            let mut cursor = Cursor::load(None, &selection).unwrap();
+            let mut first = Output {
+                remaining: 5,
+                records: Vec::new(),
+            };
+            let (step, stopped) = cursor
+                .step_before_deadline(&selection, Instant::now() + POLL_TIME, |entry, state| {
+                    entry.poll(state, &mut first)
+                })
+                .unwrap();
+            assert!(matches!(step, Step::Visited));
+            assert!(stopped);
+            assert_eq!(first.records.len(), 1);
+            assert_eq!(first.records[0].text.as_deref(), Some("m1"));
+            assert_eq!(cursor.next, 1);
+
+            let checkpoint = serde_json::to_string(&cursor).unwrap();
+            let mut cursor = Cursor::load(Some(&checkpoint), &selection).unwrap();
+            let mut second = Output {
+                remaining: 5,
+                records: Vec::new(),
+            };
+            let (step, stopped) = cursor
+                .step_before_deadline(&selection, Instant::now() + POLL_TIME, |entry, state| {
+                    entry.poll(state, &mut second)
+                })
+                .unwrap();
+            assert!(matches!(step, Step::Visited));
+            assert!(!stopped);
+            assert_eq!(second.records.len(), 1);
+            assert!(
+                second.records[0]
+                    .text
+                    .as_deref()
+                    .unwrap()
+                    .contains("Issue fixture")
+            );
+            assert_eq!(cursor.finish_round(), (true, 0));
+
+            let checkpoint = serde_json::to_string(&cursor).unwrap();
+            let mut cursor = Cursor::load(Some(&checkpoint), &selection).unwrap();
+            let mut third = Output {
+                remaining: 5,
+                records: Vec::new(),
+            };
+            let (step, stopped) = cursor
+                .step_before_deadline(&selection, Instant::now() + POLL_TIME, |entry, state| {
+                    entry.poll(state, &mut third)
+                })
+                .unwrap();
+            assert!(matches!(step, Step::Visited));
+            assert!(!stopped);
+            assert_eq!(third.records.len(), 1);
+            assert_eq!(third.records[0].text.as_deref(), Some("m2"));
         },
     );
 }

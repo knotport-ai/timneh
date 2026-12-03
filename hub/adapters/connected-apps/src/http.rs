@@ -10,6 +10,7 @@ use ureq::http::{HeaderValue, Response, header};
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 
 const MAX_RESPONSE_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_ERROR_BYTES: u64 = 16 * 1024;
 
 static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
     ureq::Agent::config_builder()
@@ -32,26 +33,30 @@ static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
 #[derive(Debug)]
 pub struct HttpError {
     pub status: Option<u16>,
+    pub(crate) reason: Option<String>,
+    pub(crate) retry_after: Option<Duration>,
     too_large: bool,
 }
 
 impl HttpError {
-    const OTHER: Self = Self {
+    pub(super) const OTHER: Self = Self {
         status: None,
+        reason: None,
+        retry_after: None,
         too_large: false,
     };
 
     pub(crate) fn for_status(status: u16) -> Self {
         Self {
             status: Some(status),
-            too_large: false,
+            ..Self::OTHER
         }
     }
 
     pub(crate) fn response_too_large() -> Self {
         Self {
-            status: None,
             too_large: true,
+            ..Self::OTHER
         }
     }
 
@@ -63,7 +68,13 @@ impl HttpError {
 impl fmt::Display for HttpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.status {
-            Some(status) => write!(f, "connected app returned HTTP {status}"),
+            Some(status) => {
+                write!(f, "connected app returned HTTP {status}")?;
+                if let Some(reason) = &self.reason {
+                    write!(f, " ({reason})")?;
+                }
+                Ok(())
+            }
             None if self.too_large() => f.write_str("connected app response exceeds size limit"),
             None => f.write_str("connected app request failed or returned an invalid response"),
         }
@@ -85,20 +96,29 @@ pub(super) fn with_deadline<T>(deadline: Instant, run: impl FnOnce() -> T) -> T 
     })
 }
 
+pub(super) fn remaining_time() -> Option<Duration> {
+    DEADLINE
+        .get()
+        .map(|deadline| deadline.saturating_duration_since(Instant::now()))
+}
+
+pub(super) fn finish_deadline() {
+    if DEADLINE.get().is_some() {
+        DEADLINE.set(Some(Instant::now()));
+    }
+}
+
 fn bounded<T>(request: ureq::RequestBuilder<T>) -> Result<ureq::RequestBuilder<T>, HttpError> {
-    DEADLINE.with(|deadline| {
-        let Some(deadline) = deadline.get() else {
-            return Ok(request);
-        };
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Err(HttpError::OTHER);
-        }
-        Ok(request
-            .config()
-            .timeout_global(Some(remaining.min(Duration::from_secs(20))))
-            .build())
-    })
+    let Some(remaining) = remaining_time() else {
+        return Ok(request);
+    };
+    if remaining.is_zero() {
+        return Err(HttpError::OTHER);
+    }
+    Ok(request
+        .config()
+        .timeout_global(Some(remaining.min(Duration::from_secs(20))))
+        .build())
 }
 
 #[cfg(test)]
@@ -149,7 +169,11 @@ pub(crate) fn get_headers(
         return response;
     }
     let request = AGENT.get(url).query_pairs(query.iter().copied());
-    decode(bounded(set_headers(request, headers)?)?.call())
+    let response = bounded(set_headers(request, headers)?)?.call();
+    if url.starts_with("https://gmail.googleapis.com/") {
+        return decode_gmail(response);
+    }
+    decode(response)
 }
 
 pub(crate) fn get_text(
@@ -235,11 +259,32 @@ fn response_bytes(
     if !status.is_success() {
         return Err(HttpError::for_status(status.as_u16()));
     }
+    read_body(response.body_mut(), MAX_RESPONSE_BYTES)
+}
 
-    response
-        .body_mut()
-        .with_config()
-        .limit(MAX_RESPONSE_BYTES)
+fn decode_gmail(response: Result<Response<ureq::Body>, ureq::Error>) -> Result<Value, HttpError> {
+    let mut response = response.map_err(|_| HttpError::OTHER)?;
+    let status = response.status();
+    if status.is_success() {
+        return decode(Ok(response));
+    }
+    let mut error = HttpError::for_status(status.as_u16());
+    error.retry_after = response
+        .headers()
+        .get(header::RETRY_AFTER)
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit()))
+        .map(|value| Duration::from_secs(value.parse().unwrap_or(u64::MAX)));
+    error.reason = read_body(response.body_mut(), MAX_ERROR_BYTES)
+        .ok()
+        .and_then(|body| error_reason(&body));
+    Err(error)
+}
+
+fn read_body(body: &mut ureq::Body, limit: u64) -> Result<Vec<u8>, HttpError> {
+    body.with_config()
+        .limit(limit)
         .read_to_vec()
         .map_err(|error| match error {
             ureq::Error::BodyExceedsLimit(_) => HttpError::response_too_large(),
@@ -247,9 +292,76 @@ fn response_bytes(
         })
 }
 
+fn error_reason(body: &[u8]) -> Option<String> {
+    let body: Value = serde_json::from_slice(body).ok()?;
+    let error = &body["error"];
+    let reasons = error["errors"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item["reason"].as_str());
+    let mut safe_reason = None;
+    for reason in reasons.chain(error["status"].as_str()) {
+        match reason {
+            "rateLimitExceeded" | "userRateLimitExceeded" => return Some(reason.to_owned()),
+            "accessNotConfigured"
+            | "authError"
+            | "badRequest"
+            | "dailyLimitExceeded"
+            | "domainPolicy"
+            | "forbidden"
+            | "insufficientPermissions"
+            | "invalidArgument"
+            | "notFound"
+            | "quotaExceeded"
+            | "backendError"
+            | "INVALID_ARGUMENT"
+            | "UNAUTHENTICATED"
+            | "PERMISSION_DENIED"
+            | "NOT_FOUND"
+            | "RESOURCE_EXHAUSTED"
+            | "INTERNAL"
+            | "UNAVAILABLE" => {
+                safe_reason.get_or_insert(reason);
+            }
+            _ => {}
+        }
+    }
+    safe_reason.map(str::to_owned)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn production_agent_sends_a_tls_handshake_on_loopback() {
+        use std::io::Read;
+        use std::net::TcpListener;
+
+        let tls = AGENT.config().tls_config();
+        assert!(matches!(tls.provider(), TlsProvider::Rustls));
+        assert!(matches!(tls.root_certs(), RootCerts::WebPki));
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let url = format!("https://{}", listener.local_addr().unwrap());
+        let response = AGENT
+            .get(&url)
+            .config()
+            .timeout_global(Some(Duration::from_millis(500)))
+            .build()
+            .call();
+        assert!(response.is_err());
+        let (mut connection, _) = listener.accept().unwrap();
+        connection.set_nonblocking(false).unwrap();
+        connection
+            .set_read_timeout(Some(Duration::from_secs(1)))
+            .unwrap();
+        let mut header = [0; 2];
+        connection.read_exact(&mut header).unwrap();
+        assert_eq!(header, [22, 3]); // TLS handshake record type and major version.
+    }
 
     #[test]
     fn status_survives_without_response_content() {
@@ -266,6 +378,71 @@ mod tests {
                 format!("connected app returned HTTP {status}")
             );
         }
+    }
+
+    #[test]
+    fn keeps_the_google_reason_and_numeric_retry_after() {
+        let response = Response::builder()
+            .status(403)
+            .header(header::RETRY_AFTER, "5")
+            .body(ureq::Body::builder().data(
+                r#"{
+                "error": {
+                    "message": "private response",
+                    "status": "PERMISSION_DENIED",
+                    "errors": [
+                        {"reason": "rateLimitExceeded", "message": "private detail"},
+                        {"reason": "otherReason"}
+                    ]
+                }
+            }"#,
+            ))
+            .unwrap();
+        let error = decode_gmail(Ok(response)).unwrap_err();
+        assert_eq!(error.reason.as_deref(), Some("rateLimitExceeded"));
+        assert_eq!(error.retry_after, Some(Duration::from_secs(5)));
+        assert_eq!(
+            error.to_string(),
+            "connected app returned HTTP 403 (rateLimitExceeded)"
+        );
+        assert!(!format!("{error:?}").contains("private"));
+    }
+
+    #[test]
+    fn keeps_only_known_gmail_reasons_and_checks_every_error() {
+        let body = serde_json::json!({"error": {
+            "errors": [{"reason": "private_identifier"}, {"reason": "forbidden"}],
+            "status": "PERMISSION_DENIED"
+        }});
+        assert_eq!(
+            error_reason(body.to_string().as_bytes()).as_deref(),
+            Some("forbidden")
+        );
+        let mut body = body;
+        body["error"]["errors"][1]["reason"] = "userRateLimitExceeded".into();
+        assert_eq!(
+            error_reason(body.to_string().as_bytes()).as_deref(),
+            Some("userRateLimitExceeded")
+        );
+        assert_eq!(
+            error_reason(br#"{"error":{"status":"private_identifier"}}"#),
+            None
+        );
+    }
+
+    #[test]
+    fn oversized_error_body_preserves_http_status() {
+        let mut body = br#"{"error":{"status":"RESOURCE_EXHAUSTED"}}"#.to_vec();
+        body.resize(MAX_ERROR_BYTES as usize + 1, b' ');
+        let response = Response::builder()
+            .status(429)
+            .body(ureq::Body::builder().data(body))
+            .unwrap();
+        let error = decode_gmail(Ok(response)).unwrap_err();
+        assert_eq!(error.status, Some(429));
+        assert_eq!(error.reason, None);
+        assert_eq!(error.retry_after, None);
+        assert!(!error.too_large());
     }
 
     #[test]

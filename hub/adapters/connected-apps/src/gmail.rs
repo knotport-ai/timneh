@@ -1,10 +1,11 @@
 use std::collections::BTreeSet;
+use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use timneh_adapter_kit::{Error, Record, Role, Sensitivity, StartedBy, Thread, hash, time};
+use timneh_adapter_kit::{Error, Record, Role, Sensitivity, StartedBy, Thread, hash, log, time};
 
 use crate::{Batch, credentials, http};
 
@@ -12,6 +13,8 @@ const API: &str = "https://gmail.googleapis.com/gmail/v1/users/me";
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const PAGE_SIZE: &str = "25";
 const STEP_SIZE: usize = 25;
+const MAX_RETRIES: u32 = 4;
+const PROFILE_FIELDS: &[(&str, &str)] = &[("fields", "emailAddress,historyId")];
 
 struct Config {
     credential_file: String,
@@ -43,6 +46,74 @@ struct Api {
 
 trait Mailbox {
     fn get(&mut self, path: &str, query: &[(&str, &str)]) -> Result<Value, http::HttpError>;
+
+    fn wait(&mut self, delay: Duration) {
+        std::thread::sleep(delay);
+    }
+}
+
+enum RequestError {
+    Failed(http::HttpError),
+    Deadline(http::HttpError),
+}
+
+impl RequestError {
+    fn source(self) -> Error {
+        match self {
+            Self::Failed(error) | Self::Deadline(error) => source_error(error),
+        }
+    }
+}
+
+fn retry_get(
+    api: &mut impl Mailbox,
+    path: &str,
+    query: &[(&str, &str)],
+) -> Result<Value, RequestError> {
+    let mut retries = 0;
+    loop {
+        let error = match api.get(path, query) {
+            Ok(value) => return Ok(value),
+            Err(error) => error,
+        };
+        if error.status.is_none()
+            && !error.too_large()
+            && http::remaining_time() == Some(Duration::ZERO)
+        {
+            return Err(RequestError::Deadline(error));
+        }
+        let rate_limited = match error.status {
+            Some(429) => true,
+            Some(403) => matches!(
+                error.reason.as_deref(),
+                Some("rateLimitExceeded" | "userRateLimitExceeded")
+            ),
+            _ => false,
+        };
+        if !rate_limited {
+            return Err(RequestError::Failed(error));
+        }
+        if retries == MAX_RETRIES {
+            log(format!(
+                "Gmail rate limit persisted after {retries} retries: {error}"
+            ));
+            http::finish_deadline();
+            return Err(RequestError::Deadline(error));
+        }
+
+        let backoff = Duration::from_secs(1 << retries);
+        let delay = backoff.max(error.retry_after.unwrap_or_default());
+        let remaining = http::remaining_time().unwrap_or(Duration::from_secs(35));
+        if delay >= remaining {
+            http::finish_deadline();
+            return Err(RequestError::Deadline(error));
+        }
+        api.wait(delay);
+        if http::remaining_time().is_some_and(|remaining| remaining.is_zero()) {
+            return Err(RequestError::Deadline(error));
+        }
+        retries += 1;
+    }
 }
 
 impl Api {
@@ -153,14 +224,11 @@ struct Profile {
     head: u64,
 }
 
-fn profile(api: &mut impl Mailbox) -> Result<Profile, Error> {
-    let value = api
-        .get("profile", &[("fields", "emailAddress,historyId")])
-        .map_err(source_error)?;
-    let email = string(&value, "emailAddress").ok_or_else(malformed)?;
+fn profile(value: &Value) -> Result<Profile, Error> {
+    let email = string(value, "emailAddress").ok_or_else(malformed)?;
     Ok(Profile {
         mailbox: hash::hex(email.to_ascii_lowercase().as_bytes()),
-        head: history_id(&value, "historyId")?,
+        head: history_id(value, "historyId")?,
     })
 }
 
@@ -270,7 +338,7 @@ fn backfill_page(
     api: &mut impl Mailbox,
     config: &Config,
     page: Option<&str>,
-) -> Result<Option<MessagePage>, Error> {
+) -> Result<Value, RequestError> {
     let include_spam_trash = if config.includes_spam_trash() {
         "true"
     } else {
@@ -285,20 +353,19 @@ fn backfill_page(
     if let Some(page) = page {
         query.push(("pageToken", page));
     }
-    let value = match api.get("messages", &query) {
-        Ok(value) => value,
-        Err(error) if page.is_some() && matches!(error.status, Some(400 | 404)) => return Ok(None),
-        Err(error) => return Err(source_error(error)),
-    };
-    let ids = items(&value, "messages")?
+    retry_get(api, "messages", &query)
+}
+
+fn message_page(value: &Value, page: Option<&str>) -> Result<MessagePage, Error> {
+    let ids = items(value, "messages")?
         .iter()
         .map(|message| provider_id(message, "id").map(str::to_owned))
         .collect::<Result<Vec<_>, _>>()?;
-    let next = page_token(&value)?;
+    let next = page_token(value)?;
     if ids.len() > STEP_SIZE || (next.is_some() && next.as_deref() == page) {
         return Err(malformed());
     }
-    Ok(Some(MessagePage { ids, next }))
+    Ok(MessagePage { ids, next })
 }
 
 fn candidate_ids<'a>(change: &'a Value, label: &str) -> Result<BTreeSet<&'a str>, Error> {
@@ -343,17 +410,25 @@ fn history_step(
         return Err(Error::cursor("expected Gmail history cursor"));
     };
     let mut offset = offset;
-    let value = match api.get("history", &[
-        ("startHistoryId", &after.to_string()),
-        ("maxResults", PAGE_SIZE),
-        ("fields", "historyId,nextPageToken,history(id,messagesAdded(message(id)),messagesDeleted(message(id)),labelsAdded(message(id),labelIds),labelsRemoved(message(id),labelIds))"),
-    ]) {
+    let value = match retry_get(
+        api,
+        "history",
+        &[
+            ("startHistoryId", &after.to_string()),
+            ("maxResults", PAGE_SIZE),
+            (
+                "fields",
+                "historyId,nextPageToken,history(id,messagesAdded(message(id)),messagesDeleted(message(id)),labelsAdded(message(id),labelIds),labelsRemoved(message(id),labelIds))",
+            ),
+        ],
+    ) {
         Ok(value) => value,
-        Err(error) if error.status == Some(404) => {
+        Err(RequestError::Deadline(_)) => return Ok(true),
+        Err(RequestError::Failed(error)) if error.status == Some(404) => {
             *sync = Sync::backfill(head);
             return Ok(true);
         }
-        Err(error) => return Err(source_error(error)),
+        Err(error) => return Err(error.source()),
     };
     let mut last = after;
     let mut work = 0;
@@ -411,7 +486,7 @@ fn get_message(
     api: &mut impl Mailbox,
     id: &str,
     view: MessageView,
-) -> Result<Option<Value>, http::HttpError> {
+) -> Result<Option<Value>, RequestError> {
     let minimal = [("format", "minimal"), ("fields", "labelIds,sizeEstimate")];
     let full = [("format", "full")];
     // Use a body-free projection of Full so Gmail returns internalDate,
@@ -428,9 +503,9 @@ fn get_message(
         MessageView::Full => full.as_slice(),
         MessageView::Summary => summary.as_slice(),
     };
-    match api.get(&format!("messages/{id}"), query) {
+    match retry_get(api, &format!("messages/{id}"), query) {
         Ok(value) => Ok(Some(value)),
-        Err(error) if error.status == Some(404) => Ok(None),
+        Err(RequestError::Failed(error)) if error.status == Some(404) => Ok(None),
         Err(error) => Err(error),
     }
 }
@@ -442,8 +517,11 @@ fn emit_message(
     mailbox: &str,
     id: &str,
 ) -> Result<bool, Error> {
-    let Some(metadata) = get_message(api, id, MessageView::Labels).map_err(source_error)? else {
-        return Ok(true);
+    let metadata = match get_message(api, id, MessageView::Labels) {
+        Ok(Some(metadata)) => metadata,
+        Ok(None) => return Ok(true),
+        Err(RequestError::Deadline(_)) => return Ok(false),
+        Err(error) => return Err(error.source()),
     };
     if !config.matches(&metadata)? {
         return Ok(true);
@@ -464,11 +542,15 @@ fn emit_message(
     };
     let (message, body_omitted) = match full {
         Some(Ok(message)) => (message, false),
-        Some(Err(error)) if !error.too_large() => return Err(source_error(error)),
-        _ => (
-            get_message(api, id, MessageView::Summary).map_err(source_error)?,
-            true,
-        ),
+        Some(Err(RequestError::Failed(error))) if !error.too_large() => {
+            return Err(source_error(error));
+        }
+        Some(Err(RequestError::Deadline(_))) => return Ok(false),
+        _ => match get_message(api, id, MessageView::Summary) {
+            Ok(message) => (message, true),
+            Err(RequestError::Deadline(_)) => return Ok(false),
+            Err(error) => return Err(error.source()),
+        },
     };
     let Some(message) = message else {
         return Ok(true);
@@ -577,9 +659,9 @@ fn plain_text(part: &Value) -> Option<String> {
 pub(super) fn check(label: &str, credential_file: &str) -> Result<(), Error> {
     let config = Config::new(label, credential_file);
     let mut api = Api::open(&config)?;
-    profile(&mut api)?;
-    api.get(&format!("labels/{label}"), &[("fields", "id")])
-        .map_err(source_error)?;
+    profile(&retry_get(&mut api, "profile", PROFILE_FIELDS).map_err(RequestError::source)?)?;
+    retry_get(&mut api, &format!("labels/{label}"), &[("fields", "id")])
+        .map_err(RequestError::source)?;
     Ok(())
 }
 
@@ -591,7 +673,12 @@ pub(super) fn poll(
 ) -> Result<bool, Error> {
     let config = Config::new(label, credential_file);
     let mut api = Api::open(&config)?;
-    let profile = profile(&mut api)?;
+    let value = match retry_get(&mut api, "profile", PROFILE_FIELDS) {
+        Ok(value) => value,
+        Err(RequestError::Deadline(_)) => return Ok(true),
+        Err(error) => return Err(error.source()),
+    };
+    let profile = profile(&value)?;
     let cursor = Cursor::start(slot, &profile, &config)?;
     cursor.step(batch, &mut api, &config, profile.head)
 }
@@ -614,12 +701,18 @@ impl Cursor {
                 pending,
             } => {
                 if pending.is_empty() {
-                    let Some(MessagePage { ids, next }) =
-                        backfill_page(api, config, page.as_deref())?
-                    else {
-                        self.sync = Sync::backfill(head);
-                        return Ok(true);
+                    let value = match backfill_page(api, config, page.as_deref()) {
+                        Ok(value) => value,
+                        Err(RequestError::Deadline(_)) => return Ok(true),
+                        Err(RequestError::Failed(error))
+                            if page.is_some() && matches!(error.status, Some(400 | 404)) =>
+                        {
+                            self.sync = Sync::backfill(head);
+                            return Ok(true);
+                        }
+                        Err(error) => return Err(error.source()),
                     };
+                    let MessagePage { ids, next } = message_page(&value, page.as_deref())?;
                     // A changing Inbox could return different IDs for the same token.
                     *pending = ids;
                     *page = next;
