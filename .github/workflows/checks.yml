@@ -112,3 +112,6 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm test
+      - name: Test the cloud session helpers
+        working-directory: .
+        run: node --test scripts/test_codex_cloud_scan.js scripts/test_codex_cloud_account.js

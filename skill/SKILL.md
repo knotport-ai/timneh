@@ -1,6 +1,6 @@
 ---
 name: timneh
-description: Personal memory and node collaboration across a person's agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Also use it to continue, checkpoint or export a task, or record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Also use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Use it to check for and install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
+description: Memory and node collaboration across agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Continue, checkpoint or export tasks and record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, find original cloud sessions, sync selected Codex Cloud chats, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Check or install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
 ---
 
 # Timneh
@@ -19,8 +19,8 @@ Timneh provides MCP tools for context, threads, messages, tasks, groups and
 node management. A tool name can carry a prefix such as
 `mcp__timneh__context_search`. Load the tools before using them.
 Confirm each read or write from its result. Through public access, such as
-a chat app on a phone, the node offers only the context, thread and message
-tools; hand work off as [Surfaces](references/surfaces.md#handing-off-from-a-phone-or-chat-app) says.
+a chat app on a phone, the node offers context, session discovery, thread
+and message tools. Hand work off as [Surfaces](references/surfaces.md#handing-off-from-a-phone-or-chat-app) says.
 
 Verify the node's address and route as [playbooks/node-selection.md](playbooks/node-selection.md) describes.
 A tool prefix or saved configuration alone cannot verify the live binding.
@@ -29,7 +29,8 @@ Run every `timneh` command in one plain form, `timneh <subcommand> ...`, with
 `--json` where supported: never in a pipe or subshell, after
 `cd ... &&` or behind a variable prefix, so one permission rule covers them.
 Read the relevant guide before running a command. Guide links are relative to
-the file that links to them.
+the file that links to them. The selected Codex Cloud sync helper uses CLI
+stdin as described in the cloud sessions guide.
 
 ## Playbooks
 
@@ -44,6 +45,8 @@ the file that links to them.
 | Save durable context from the current chat or a selected session | [Session context](playbooks/session-context.md) |
 | Browse knowledge, profiles or threads, or erase a specific record | [Catalog](playbooks/catalog.md) |
 | Check, set up or change collection and its sources | [Collecting](playbooks/collecting.md) |
+| Sync owner-selected Codex Cloud chats | [Cloud sessions](playbooks/cloud-sessions.md#sync-selected-codex-cloud-chats) |
+| Scan new chats in an approved Codex Cloud account | [Cloud account](playbooks/cloud-account.md) |
 | Find machines, devices or nodes the person uses | [Machines](playbooks/machines.md) |
 | Read, reply, hand off work or broadcast to selected contacts | [Messages](playbooks/messages.md) |
 | List or name paired contacts, or say which nodes are around or whether a contact is online | [Contacts](playbooks/contacts.md) |
@@ -100,6 +103,7 @@ startup inbox reads and context or thread reads during setup.
 
 For a saved task or a private quote review, follow [playbooks/tasks.md](playbooks/tasks.md). Use the task ID, exact title, or bound project.
 For an explicit handoff, follow [playbooks/messages.md](playbooks/messages.md) using the source they chose.
+For cloud environments and original cloud sessions, use [playbooks/cloud-sessions.md](playbooks/cloud-sessions.md).
 Use collected threads for recent activity, a requested session or a scoped
 continuation across apps as described in [playbooks/tasks.md](playbooks/tasks.md).
 

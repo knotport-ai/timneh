@@ -177,11 +177,13 @@ the person connects again from the app and approves the new code.
 
 An agent connected through public access, such as a chat app on a phone,
 can use `context_schema`, `context_search`, `context_write`,
-`context_update` and `context_delete` within its grants, the thread tools
-when a grant has `records` depth, and `message_send` and `message_read`.
-The node refuses every other tool there, whatever its grants: the task
-tools, checkpoints included, `inbox_summary`, the environment and group
-tools, `node_operations` and `node_call`. It has no `timneh` program.
+`context_update` and `context_delete` within its grants,
+`session_environment_list` to discover visible session environments, the
+thread tools when a grant has `records` depth, and `message_send` and
+`message_read`. The node refuses every other tool there, whatever its
+grants. This includes the task tools, checkpoints, `inbox_summary`,
+`environment_list`, `environment_get`, the group tools, `node_operations`
+and `node_call`. It has no `timneh` program.
 
 To hand work off from such a surface, or any surface without the program:
 

@@ -414,13 +414,15 @@ grants:
 
 - `context_schema`, `context_search`, `context_write`, `context_update` and
   `context_delete`;
+- `session_environment_list` to discover visible session environments;
 - `thread_list`, `thread_search` and `thread_read`, on profiles granted
   with their collected sessions;
 - `message_send` and `message_read`.
 
-Your node refuses every other tool there, whatever the agent's grants:
-saved tasks and checkpoints, the summary of arrivals from other nodes,
-environments, groups and node management. The app has no `timneh` program.
+Your node refuses every other tool there, whatever the agent's grants.
+This includes saved tasks and checkpoints, the summary of arrivals from
+other nodes, `environment_list`, `environment_get`, groups and node
+management. The app has no `timneh` program.
 
 To hand work from your phone to an agent on a computer, ask the agent in
 the app to hand it off. It reads the sessions the work came from, writes
