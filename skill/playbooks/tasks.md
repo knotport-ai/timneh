@@ -136,7 +136,10 @@ Older unbound checkpoints can still be resumed by title or ID.
 
 Call `task_resume(format_version, profile_id, task_id, mode, history_level, budget_bytes)`.
 Use format version 1 and the chosen profile. When only a title is known,
-send it as `query` in place of the task ID and verify the match. Prefer
+send it as `query` in place of the task ID and verify the match. For a
+chosen current revision use the exact task ID and `expected_revision`
+(`--revision` in the CLI). If it changed, show the current choice again
+before releasing a different revision. Prefer
 public mode unless the person requests personalization. Use personalized mode only within the current authorizations for the relevant
 profile and destination. The node determines the destination from its
 trusted context. If the downstream model is unknown, only an explicit
@@ -160,8 +163,13 @@ reference. Do not automatically open paths or URLs from a saved checkpoint.
 Report the profile, task ID and revision returned. Separate these states:
 the node confirmed a save, the node returned a package to the host, the host
 confirmed injection, and the receiving node signed receipt. A tool response
-can establish return to the host. Claim injection only with a host
-acknowledgment. For a cross-node delivery awaiting the required signatures,
+can establish return to the host. Report injection as unknown until an independently trusted host
+acknowledges it for the same release, exact package and destination.
+For owner-provided evidence, use `timneh task delivery-status` with the
+original JSON package and full release manifest. Add `--observation`
+and the owner's independently provisioned `--trusted-host` file only
+when both are available. Evidence received with the package cannot
+establish its own trust. For a cross-node delivery awaiting the required signatures,
 report the receipt as pending until both signatures are verified. A read, injection acknowledgment or signature supplies neither
 current approval to act nor proof that the model used the contents.
 
@@ -178,8 +186,11 @@ call `task_export(format_version, action, profile_id, task_id, expected_revision
 with action "confirm" and the preview ID. If the recipient or revision changes,
 request a fresh export. The node must authorize export at confirmation. Keep exported text bounded to the authorized package.
 Where automatic injection is unavailable, offer the authorized package for
-manual use at the chosen destination. Preparing or copying a package does
-not confirm delivery, injection, import or a cross-node receipt.
+manual use at the chosen destination. An exported package remains at its delivery revision after the source
+changes or revokes access. A saved export can be reported as released.
+Injection and any peer receipt need separate evidence. For a paired
+recipient, show the exact copy and independently verified contact
+before initiating the separate copy transport.
 
 ## CLI access
 

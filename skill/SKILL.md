@@ -52,6 +52,7 @@ stdin as described in the cloud sessions guide.
 | List or name paired contacts, or say which nodes are around or whether a contact is online | [Contacts](playbooks/contacts.md) |
 | Check LAN discovery or pairing identity, or create an invitation | [Pairing](playbooks/pair.md) |
 | Send, approve or decline a pairing request between existing nodes | [Pairing inbox](playbooks/pair-inbox.md) |
+| Let one contact read an answer, check a read receipt or stop future reads | [One-entry read access](playbooks/entry-read-access.md) |
 | Grant scoped profile access, send a reviewed entry or session, or deliver a website after pairing | [Pairing delivery](playbooks/pair-delivery.md) |
 | Send a file to a paired contact, or accept, decline, follow, withdraw or export a file offer, or remove a received file | [Files](playbooks/files.md) |
 | Store, use, list, remove or share a secret, or handle a missing CLI | [Secrets](playbooks/secrets.md) |
@@ -246,6 +247,8 @@ Name the source, report refusals and copy an item only at the person's request.
 Use `group_state` to find a topic, `group_act` to send and `group_outcome`
 to check the original request. Read member acknowledgments with `group_receipts`.
 Use `group_profile_write` with an explicit write grant. See [playbooks/messages.md](playbooks/messages.md).
+For membership discovery, role-scoped Profiles and leaving, use `member_profile_access`.
+See [playbooks/memberships.md](playbooks/memberships.md).
 
 ## Managing the node
 

@@ -5,7 +5,7 @@ pairing status. Check the expiry before each action. The owners choose
 whether to grant, send, accept and restore. Explain each proposed change
 and wait for the owner's authorization. When a tool requires manual
 approval, open and share its official approval link privately and verify
-the actual outcome. Keep working files and unrelated project history local.
+the actual outcome. Keep working files and unrelated project history local. For one answer, follow [entry-read-access.md](entry-read-access.md).
 
 Before a node operation, confirm the selected local node and the
 independently verified peer root of the paired contact. An address or a

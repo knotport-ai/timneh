@@ -59,8 +59,8 @@ To find a node to pair with on the owner's network, run:
 timneh discovery list --json
 ```
 
-A row whose `"contact"` value says "this device" is this device's own
-node; any other value names a node that is already a contact. Match the
+A `"contact"` value of "this device" marks a local node. A named value
+marks an existing contact, and `null` marks an unfamiliar node. Match the
 full peer multiaddress and verify the recipient's signing root fingerprint
 with the owner through a trusted channel. Before sending on the LAN, run
 the live peer check from [node-selection.md](node-selection.md). If
@@ -110,9 +110,10 @@ channel, such as in person or an existing secure chat. If the
 fingerprints differ or the owner cannot check, do not approve. Report it
 and leave the request pending.
 
-Decide only on the owner's explicit word for that request, using the
-inbox identifier. Before approving, ask for the contact's name as Name the
-contact above describes:
+Ask for the owner's decision in chat for that exact request. After their
+explicit decision, use the host CLI with the same verified owner session
+and the stored inbox ID. Before approving, ask for the contact's name as
+Name the contact above describes.
 
 ```sh
 timneh pair approve <inbox-request-id> --name <name> --yes --json

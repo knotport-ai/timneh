@@ -58,3 +58,25 @@ class StandaloneSkillTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("frontmatter must declare name: timneh", result.stdout)
         self.assertIn("references/: missing Markdown guides", result.stdout)
+
+
+class MembershipGuideTests(unittest.TestCase):
+    def test_skill_routes_mcp_membership_and_owner_decisions(self):
+        entry = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("(playbooks/memberships.md)", entry)
+        guide = (SKILL_ROOT / "playbooks" / "memberships.md").read_text(encoding="utf-8")
+        for required in (
+            '`action: "discover"` and omit `authority`',
+            "Held write: `approval_required.id`.",
+            "Held departure: `approval_required.request.id`.",
+            "After denial, stop.",
+            "Bind selection to the returned `authority` and `home`.",
+            "Decide a held write or departure in chat",
+            "`timneh approve <id>`",
+            "`timneh deny <id>`",
+            "retry the exact original MCP call",
+            '`state: "left"`',
+            "Pairing establishes a contact.",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, guide)
