@@ -15,6 +15,7 @@ use crate::{Batch, CollectionBatch, credentials, gmail, http, slack};
 
 mod jobs;
 mod productivity;
+mod ready;
 mod work;
 
 const MAX_RESOURCES: usize = 128;
@@ -116,11 +117,17 @@ impl Adapter for Linger {
             .map_err(|error| error.message)
     }
 
+    fn ready(&self, input: &Value) -> Result<Value, Error> {
+        Ok(http::with_deadline(Instant::now() + POLL_TIME, || {
+            ready::report(input)
+        }))
+    }
+
     fn collect(&self, call: &mut Collect) -> Result<(), Error> {
         let selection = Selection::load(&call.config, Limit::Skip).map_err(Error::config)?;
         let mut cursor = Cursor::load(call.cursor.as_deref(), &selection)?;
         let deadline = Instant::now() + POLL_TIME;
-        let mut first_error = None;
+        let mut errors = Vec::new();
         let mut checkpointed = false;
         while !call.full() && !call.stopping() && Instant::now() < deadline {
             let (result, deadline_reached) =
@@ -128,7 +135,7 @@ impl Adapter for Linger {
                     entry.poll(state, &mut CollectionBatch { call, deadline })
                 })?;
             if let Step::Failed(error) = result {
-                first_error.get_or_insert(error);
+                errors.push(error);
             }
             if cursor.next == selection.resources.len() {
                 let (more, failures) = cursor.finish_round();
@@ -136,10 +143,7 @@ impl Adapter for Linger {
                 if failures == 0 {
                     return Ok(());
                 }
-                let error = match (failures, first_error) {
-                    (1, Some(error)) => error,
-                    _ => Error::source(format!("{failures} selected sources could not be read")),
-                };
+                let error = round_error(failures, errors);
                 if more {
                     // Drain providers with known backlog while retaining
                     // every failed source's position for the next round.
@@ -158,6 +162,31 @@ impl Adapter for Linger {
             cursor.write(call, true)?;
         }
         Ok(())
+    }
+}
+
+/// The error of a sweep with failed entries. Each entry's error already
+/// names its resource and app, so the owner can see which one to fix.
+fn round_error(failures: usize, mut errors: Vec<Error>) -> Error {
+    if failures == 1 && errors.len() == 1 {
+        return errors.remove(0);
+    }
+    let mut message = format!("{failures} selected resources could not be read");
+    let named: Vec<_> = errors.iter().take(3).map(|e| e.message.as_str()).collect();
+    if !named.is_empty() {
+        message.push_str(": ");
+        message.push_str(&named.join("; "));
+    }
+    Error::source(message)
+}
+
+/// Prefixes an entry's error with its resource name and app, which come
+/// from the owner's selection, never from the provider.
+fn named(entry: &Entry, error: Error) -> Error {
+    let app = connector(&entry.kind).unwrap_or("unknown app");
+    Error {
+        code: error.code,
+        message: format!("{} ({app}): {}", entry.name, error.message),
     }
 }
 
@@ -724,7 +753,7 @@ impl Cursor {
             }
             Err(error) => {
                 self.failures += 1;
-                Step::Failed(error)
+                Step::Failed(named(entry, error))
             }
         };
         self.next += 1;

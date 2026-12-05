@@ -191,7 +191,7 @@
         "name": "Gmail",
         "group": "Mail and chat",
         "collects": "Messages in one label: plain text and selected headers.",
-        "setup": "A Google OAuth credential file with gmail.readonly."
+        "setup": "A read-only Google sign-in with your own OAuth client; your agent can guide it."
       },
       {
         "id": "slack",
