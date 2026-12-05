@@ -1,6 +1,6 @@
 ---
 name: timneh
-description: Memory and node collaboration across agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Continue, checkpoint or export tasks and record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, find original cloud sessions, sync selected Codex Cloud chats, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Check or install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
+description: Memory and node collaboration across agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Continue, checkpoint or export tasks and record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, find original cloud sessions, sync selected Codex Cloud chats, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Check or install Timneh updates. Use it to set up a Linger app, renew its sign-in or fix its credential. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
 ---
 
 # Timneh
@@ -45,7 +45,7 @@ stdin as described in the cloud sessions guide.
 | Save durable context from the current chat or a selected session | [Session context](playbooks/session-context.md) |
 | Browse knowledge, profiles or threads, or erase a specific record | [Catalog](playbooks/catalog.md) |
 | Check, set up or change collection and its sources | [Collecting](playbooks/collecting.md) |
-| Set up Linger, collect Gmail or another connected app, or find why Linger is not collecting | [Linger](playbooks/linger.md) |
+| Set up or troubleshoot Linger. Match “Set up Gmail in Linger”, “Sign in to Gmail for Linger again” and “Fix the Slack credential for Linger” for any app and in any language. | [Linger](playbooks/linger.md) |
 | Sync owner-selected Codex Cloud chats | [Cloud sessions](playbooks/cloud-sessions.md#sync-selected-codex-cloud-chats) |
 | Scan new chats in an approved Codex Cloud account | [Cloud account](playbooks/cloud-account.md) |
 | Find machines, devices or nodes the person uses | [Machines](playbooks/machines.md) |
