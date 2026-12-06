@@ -46,7 +46,7 @@ messaging app, or a cloud drive.
 Open your agent on the machine where you want to run Timneh and send it this message:
 
 ```text
-Install the Timneh skill from https://github.com/knotport-ai/timneh/tree/main/skill and use it to set up Timneh for me.
+Read the Timneh skill at https://github.com/knotport-ai/timneh/tree/main/skill and use it to set up Timneh for me. Install the skill with Timneh's installer, not your own skill installer.
 ```
 
 For any configuration question, like how to build another adapter or connect to your phone,
