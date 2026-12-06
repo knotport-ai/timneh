@@ -18,10 +18,16 @@ timneh home resolve <multiaddr> --json
 timneh home resolve --json
 ```
 
-This lookup is local only. A verified match provides a peer address and,
-when available, the local Workbench route and configuration directory.
-Keep that selection for the request. If the local identity cannot be
-verified, report the failure before using a connector. Use the complete
+This lookup is local only. Each listed match answered with its PeerId on
+this device. A match provides a peer address and, when available, the local
+Workbench route and configuration directory. The `status` field says what
+the lookup could check: `unique` is one node, `ambiguous` is several, and
+`not_found` is none. `unverifiable` means another local node could not be
+checked, such as a stopped test installation. When it lists one match whose
+`peer_id` is in the address `timneh node status --json` reported for the
+intended home, use that match and mention the unchecked node once. Keep
+that selection for the request. If the local identity cannot be verified,
+report the failure before using a connector. Use the complete
 multiaddress when more than one local node is available.
 
 On a second device, verify LAN access using the full multiaddress
