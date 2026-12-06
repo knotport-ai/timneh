@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
-use timneh_adapter_kit::{Value, json, serde_json};
+use timneh_adapter_kit::{Value, hash, json, serde_json};
 
 const A: &str = "00000001-0000-7000-8000-000000000001";
 const B: &str = "00000002-0000-7000-8000-000000000002";
@@ -270,8 +270,24 @@ fn threads_and_copies() {
         .unwrap()
         .clone();
     assert_eq!(last_a["title"], "Parser rename and alias");
-    // A name is an update of the thread, never a record without `seq`.
-    assert!(run.records().iter().all(|r| r["kind"] != "event"));
+    // A name also gives an event, keyed by the name's hash, that marks the
+    // title as the name; like every record of a thread, it has `seq`.
+    let events: Vec<&Value> = run
+        .records()
+        .into_iter()
+        .filter(|r| r["kind"] == "event")
+        .collect();
+    let h = hash::short("Parser rename and alias".as_bytes());
+    assert_eq!(events.len(), 2);
+    assert!(events.iter().all(|e| e["data"]["title"] == "name"));
+    let a = events.iter().find(|e| e["thread"] == A).unwrap();
+    assert_eq!(a["key"], format!("{A}:title:{h}"));
+    assert_eq!(a["seq"], 0);
+    assert!(
+        events
+            .iter()
+            .any(|e| e["thread"] == C && e["text"] == "Log summary")
+    );
     assert!(
         run.records()
             .iter()
@@ -709,4 +725,60 @@ fn a_rollout_changed_before_since_counts_as_read() {
     let run = collect_since(config.clone(), &since, None);
     assert!(run.records().is_empty());
     assert!(run.threads().iter().all(|t| t["key"] != A));
+}
+
+/// A rollout of thread `id` whose person messages are `said`, one a minute
+/// from 09:00 on 2026-01-03.
+fn said_rollout(dir: &Path, id: &str, said: &[&str]) {
+    let day = dir.join("sessions/2026/01/03");
+    fs::create_dir_all(&day).unwrap();
+    let meta = json!({"timestamp": "2026-01-03T09:00:00.000Z", "ordinal": 0, "type": "session_meta",
+        "payload": {"id": id, "timestamp": "2026-01-03T09:00:00.000Z", "cwd": "/work/alpha",
+                    "originator": "codex-tui", "source": "cli", "thread_source": "user",
+                    "history_mode": "paginated"}});
+    let mut text = format!("{meta}\n");
+    for (i, words) in said.iter().enumerate() {
+        let line = json!({"timestamp": format!("2026-01-03T09:{:02}:00.000Z", i + 1),
+            "ordinal": i + 1, "type": "event_msg", "payload": {"type": "item_completed",
+            "thread_id": id, "turn_id": format!("t{i}"), "item": {"type": "UserMessage",
+            "id": format!("u{i}"), "content": [{"type": "text", "text": words}]}}});
+        text.push_str(&format!("{line}\n"));
+    }
+    fs::write(
+        day.join(format!("rollout-2026-01-03T09-00-00-{id}.jsonl")),
+        text,
+    )
+    .unwrap();
+}
+
+#[test]
+fn words_that_give_no_title_leave_it_to_the_next_message() {
+    const N: &str = "00000009-0000-7000-8000-000000000009";
+    let dir = fixtures("noted");
+    said_rollout(
+        &dir,
+        N,
+        &[
+            "[App: rules for this turn.]\n\n## First run\n\n- Greet the owner.",
+            "Rename the parser module.",
+            "Keep the old name too.",
+        ],
+    );
+    let config = json!({"folder": dir});
+    let titles = |run: &Run| -> Vec<Value> {
+        run.threads()
+            .into_iter()
+            .filter(|t| t["key"] == N)
+            .map(|t| t["title"].clone())
+            .collect()
+    };
+    // The note gives no title; the next message names the thread, once.
+    let run = collect(config.clone(), None, None);
+    assert_eq!(
+        titles(&run),
+        vec![Value::Null, json!("Rename the parser module.")]
+    );
+    // Both left out by `since`: the title is still the first that gives one.
+    let run = collect_since(config, "2026-01-03T09:02:30Z", None);
+    assert_eq!(titles(&run), vec![json!("Rename the parser module.")]);
 }

@@ -108,6 +108,15 @@ impl Adapter for Codex {
                         "required": ["tool", "outcome"]
                     })),
                 },
+                KindSpec {
+                    kind: Kind::Event,
+                    durable: false,
+                    schema: Some(json!({
+                        "type": "object",
+                        "properties": {"title": {"const": "name"}},
+                        "required": ["title"]
+                    })),
+                },
             ],
             suggests: Suggests {
                 profile: Some("Sessions".into()),
@@ -409,7 +418,9 @@ fn quick_pass(
         }
         if index_changed {
             folder.names = index::names(&root);
-            names(c, &root, cursor, folder, projects, call)?;
+            if names(c, &root, cursor, folder, projects, call)? {
+                return Ok(true);
+            }
         }
     }
     Ok(false)
@@ -475,6 +486,9 @@ fn visit(
 }
 
 /// Thread titles for the names given since the last look at the index.
+/// A cursor from before name events reads the index again from its start,
+/// once, so the threads named then gain theirs. Returns whether it stopped
+/// early.
 fn names(
     c: &Config,
     root: &Path,
@@ -483,15 +497,11 @@ fn names(
     projects: &Projects,
     call: &mut Collect,
 ) -> Result<bool, Error> {
-    let by_thread: HashMap<&str, &discover::Rollout> = folder
-        .known
-        .values()
-        .filter_map(|f| Some((f.thread_id()?, f)))
-        .collect();
     let pos = cursor
         .extra
         .get("i")
         .and_then(Value::as_array)
+        .filter(|_| cursor.extra.get("t").is_some())
         .map(|a| {
             (
                 a.first().and_then(Value::as_u64).unwrap_or(0),
@@ -499,11 +509,60 @@ fn names(
             )
         })
         .unwrap_or((0, String::new()));
-    let pos = index::titles(root, pos, &by_thread, &c.settings, projects, call)?;
-    cursor.extra = json!({"i": [pos.0, pos.1]});
-    Ok(false)
+    let mut find = finder(&folder.known, root);
+    let (pos, stopped) = index::titles(root, pos, &mut find, &c.settings, projects, call)?;
+    cursor.extra = json!({"i": [pos.0, pos.1], "t": 1});
+    Ok(stopped)
+}
+
+/// Finds the rollout of a thread among `known`, the rollouts this call has
+/// seen, else in a listing of `root` made on the first miss. A thread named
+/// just after its rollout began can be missing from the pass's listing.
+fn finder<'a>(
+    known: &'a HashMap<String, discover::Rollout>,
+    root: &'a Path,
+) -> impl FnMut(&str) -> Option<discover::Rollout> + 'a {
+    let by_thread: HashMap<&str, &discover::Rollout> = known
+        .values()
+        .filter_map(|f| Some((f.thread_id()?, f)))
+        .collect();
+    let mut listed: Option<HashMap<String, discover::Rollout>> = None;
+    move |id| match by_thread.get(id) {
+        Some(f) => Some((*f).clone()),
+        None => listed
+            .get_or_insert_with(|| {
+                discover::list(root)
+                    .into_iter()
+                    .filter_map(|f| Some((f.thread_id()?.to_string(), f)))
+                    .collect()
+            })
+            .get(id)
+            .cloned(),
+    }
 }
 
 fn main() {
     timneh_adapter_kit::run(Codex);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn a_rollout_begun_after_the_listing_is_found() {
+        let root = std::env::temp_dir().join(format!("codex-finder-{}", std::process::id()));
+        let day = root.join("sessions/2026/01/02");
+        fs::create_dir_all(&day).unwrap();
+        let id = "01234567-89ab-7cde-8f01-23456789abcd";
+        let name = format!("rollout-2026-01-02T03-04-05-{id}.jsonl");
+        // The pass listed the folder before the rollout began.
+        let known = HashMap::new();
+        let mut find = finder(&known, &root);
+        fs::write(day.join(&name), "{}\n").unwrap();
+        assert_eq!(find(id).map(|f| f.name), Some(name));
+        assert!(find("01234567-89ab-7cde-8f01-000000000000").is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
 }

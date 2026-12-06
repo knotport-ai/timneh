@@ -5,13 +5,14 @@ use std::fs::File;
 
 use timneh_adapter_kit::filecursor::FileState;
 use timneh_adapter_kit::lines::{self as kitlines, Lines, Resume};
+use timneh_adapter_kit::title::title_from;
 use timneh_adapter_kit::{
     Collect, Error, Kind, Projects, Record, Role, Sensitivity, Since, StartedBy, Thread, Value,
     hash, json, serde_json, since, time,
 };
 
 use crate::discover::{FileKind, SessionFile};
-use crate::lines::{UserLine, classify_user, title_from, when, words};
+use crate::lines::{UserLine, classify_user, when, words};
 use crate::side;
 use crate::state::{FileExtra, MAX_PENDING, Pending, Ready};
 

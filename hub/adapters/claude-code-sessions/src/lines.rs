@@ -119,16 +119,6 @@ pub fn when(v: &Value) -> Option<String> {
         .and_then(time::normalize)
 }
 
-/// The start of a text, for a title: the first line, at most 80 characters.
-pub fn title_from(text: &str) -> Option<String> {
-    let line = text.lines().map(str::trim).find(|l| !l.is_empty())?;
-    let mut t: String = line.chars().take(80).collect();
-    if line.chars().count() > 80 {
-        t.push('…');
-    }
-    Some(t)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -167,12 +157,5 @@ mod tests {
         let output =
             json!({"message": {"content": "<local-command-stdout>x</local-command-stdout>"}});
         assert_eq!(classify_user(&output), UserLine::Skip);
-    }
-
-    #[test]
-    fn titles() {
-        assert_eq!(title_from("\n  first line\nsecond").unwrap(), "first line");
-        assert_eq!(title_from(&"x".repeat(100)).unwrap().chars().count(), 81);
-        assert!(title_from("  ").is_none());
     }
 }
