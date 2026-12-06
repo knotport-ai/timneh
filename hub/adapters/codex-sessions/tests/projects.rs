@@ -1,5 +1,6 @@
 //! Projects on threads, several folders, and the step from a cursor of the
-//! format before projects, over copies of the synthetic fixtures.
+//! format before projects or before name events, over copies of the
+//! synthetic fixtures.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -257,6 +258,41 @@ fn several_folders() {
     }
 }
 
+/// The names a run from a cursor before name events gives again, by
+/// thread: each with its thread line and its event, and nothing else.
+fn names_given(run: &Run) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for r in run.records() {
+        assert_eq!(
+            (&r["kind"], &r["data"]["title"]),
+            (&json!("event"), &json!("name"))
+        );
+        out.insert(
+            r["thread"].as_str().unwrap().to_string(),
+            r["text"].as_str().unwrap().to_string(),
+        );
+    }
+    for t in run
+        .threads()
+        .into_iter()
+        .filter(|t| t.get("title").is_some())
+    {
+        assert_eq!(
+            out.get(t["key"].as_str().unwrap()),
+            t["title"].as_str().map(String::from).as_ref()
+        );
+    }
+    out
+}
+
+/// What every earlier cursor gives again: the current names of A and C.
+fn fixture_names() -> BTreeMap<String, String> {
+    BTreeMap::from([
+        (A.to_string(), "Parser rename and alias".to_string()),
+        (C.to_string(), "Log summary".to_string()),
+    ])
+}
+
 /// Thread lines of a run from an earlier cursor: each carries only `key`
 /// and `project`, and the run sends no record.
 fn assert_projects_only(run: &Run) -> BTreeMap<String, String> {
@@ -284,7 +320,11 @@ fn a_cursor_from_the_version_before_projects() {
     let earlier = earlier.trim();
     let dir = fixtures("earlier", false);
     let config = json!({"folder": dir});
-    let run = collect(config.clone(), Some(earlier));
+    let mut run = collect(config.clone(), Some(earlier));
+    // The cursor is from before name events too: the names come again.
+    assert_eq!(names_given(&run), fixture_names());
+    run.lines
+        .retain(|l| l.get("record").is_none() && l["thread"].get("title").is_none());
     let given = assert_projects_only(&run);
     // Only F's session recorded its repository; the other working folders
     // are not on this machine.
@@ -312,6 +352,22 @@ fn an_earlier_cursor_gives_every_covered_thread_its_project() {
         .map(|k| (k.to_string(), ALPHA.to_string()))
         .collect();
     assert_eq!(given, want);
+    let again = collect(config, Some(&run.cursor()));
+    assert!(again.records().is_empty() && again.threads().is_empty());
+}
+
+#[test]
+fn a_cursor_from_before_name_events_gives_each_name_once() {
+    let dir = fixtures("names-earlier", false);
+    let config = json!({"folder": dir});
+    let first = collect(config.clone(), None);
+    // The same positions, as the version before name events wrote them.
+    let mut c: Value = serde_json::from_str(&first.cursor()).unwrap();
+    for f in c["f"].as_object_mut().unwrap().values_mut() {
+        assert!(f["x"].as_object_mut().unwrap().remove("t").is_some());
+    }
+    let run = collect(config.clone(), Some(&c.to_string()));
+    assert_eq!(names_given(&run), fixture_names());
     let again = collect(config, Some(&run.cursor()));
     assert!(again.records().is_empty() && again.threads().is_empty());
 }

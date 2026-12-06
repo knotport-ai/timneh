@@ -5,6 +5,7 @@ use std::io::Read;
 
 use timneh_adapter_kit::filecursor::FileState;
 use timneh_adapter_kit::lines::{self, Lines, Resume};
+use timneh_adapter_kit::title::title_from;
 use timneh_adapter_kit::{
     Collect, Error, Kind, Projects, Record, Role, Sensitivity, Since, StartedBy, Thread, Value,
     json, normal_project, serde_json, since, time,
@@ -165,16 +166,6 @@ pub fn thread_of(
     t
 }
 
-/// The start of a text, for a title: its first line, at most 80 characters.
-pub fn title_from(text: &str) -> Option<String> {
-    let line = text.lines().map(str::trim).find(|l| !l.is_empty())?;
-    let mut t: String = line.chars().take(80).collect();
-    if line.chars().count() > 80 {
-        t.push('…');
-    }
-    Some(t)
-}
-
 pub enum Outcome {
     End(FileState),
     Stopped(FileState),
@@ -306,11 +297,14 @@ impl<'a> RolloutReader<'a> {
             let Some(rec) = self.record(&meta, &v, start) else {
                 continue;
             };
-            // The first words of the thread can name it.
+            // The first words of the thread that give a title can name it;
+            // words that give none (an app's note alone) leave it to the
+            // next message.
             let first = (rec.kind == Kind::Message
                 && matches!(rec.role, Some(Role::Person | Role::Peer)))
             .then(|| rec.text.clone())
-            .flatten();
+            .flatten()
+            .filter(|w| title_from(w).is_some());
             let at = rec.occurred_at.as_deref().or(last_time.as_deref());
             if self.quiet || since::skips(since, at) {
                 if held_first.is_none() {

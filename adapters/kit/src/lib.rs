@@ -10,7 +10,8 @@
 //! files that grow, [`filecursor`] keeps a compact cursor for a folder of
 //! such files, [`folders`] reads the `folder` and `folders` settings and
 //! keeps a cursor for each folder, [`since`] decides what a fresh source
-//! with a start time leaves out, [`hash`] and [`time`] are small helpers.
+//! with a start time leaves out, [`hash`] and [`time`] are small helpers,
+//! and [`title`] names a thread from its first words.
 //! [`project`] writes a repository address in its normal form and finds the
 //! project of a working folder, with [`gitconfig`] reading the repository's
 //! files. [`validate`] holds the contract checks that
@@ -32,6 +33,7 @@ pub mod since;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
 pub mod time;
+pub mod title;
 mod types;
 pub mod validate;
 #[cfg(feature = "watch")]
