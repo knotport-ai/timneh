@@ -35,7 +35,8 @@ the node, and `timneh install` does nothing once Timneh is installed.
 
 - The node and its releases in `~/.timneh/node`.
 - The `timneh` and `timneh-node` commands in `~/.local/bin`.
-- The agent skill, in `~/.agents/skills/timneh` unless you choose `--skill`.
+- The agent skill, in `~/.agents/skills/timneh`, with a link to it from
+  `~/.claude/skills/timneh` when Claude Code is installed.
 - A login job that starts the node, and one for the collector.
 
 `npm uninstall -g timneh` removes this package only. To remove Timneh, see

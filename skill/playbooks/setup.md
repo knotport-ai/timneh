@@ -50,15 +50,18 @@ run the skill. For an explicit skill-only request, install just the skill.
    client on a device that will not host the node, run it with
    `--client-only`. Run it yourself unless the device gives you no
    terminal access.
-2. Install the [Timneh skill folder](https://github.com/knotport-ai/timneh/tree/main/skill)
-   using the client's repository installer, selecting the path `skill` and the
-   installed name `timneh`. For a directory-based client, copy the contents
-   of `skill/` recursively to its skills directory under `timneh/`. Keep
-   [SKILL.md](../SKILL.md), `LICENSE`, `playbooks/` and `references/` in that
-   folder. Preserve customized copies unless the person approves replacing
-   them. For a skill-only request, check discovery or report why it cannot be
-   verified, then stop. For ordinary setup, reuse a compatible CLI or use
-   the matching native installer from [Timneh releases](https://github.com/knotport-ai/timneh/releases).
+2. Install with Timneh's own installer, never the client's built-in skill
+   installer, which puts the skill only in that client's folder. For
+   ordinary setup, reuse a compatible CLI or run the matching native
+   installer from [Timneh releases](https://github.com/knotport-ai/timneh/releases).
+   It installs the skill as [client-host.md](../references/client-host.md)
+   describes: one copy in `$HOME/.agents/skills/timneh` and a link for an
+   installed Claude Code. For an explicit skill-only request, or a CLI
+   already installed without the skill, copy the
+   [Timneh skill folder](https://github.com/knotport-ai/timneh/tree/main/skill)
+   there as that guide describes. Preserve customized copies unless the
+   person approves replacing them. For a skill-only request, check
+   discovery or report why it cannot be verified, then stop.
 3. Verify the installed entry point and resolve its playbook and reference
    links from the installed folder. Check whether the actual client discovers
    the skill. If it needs its own copy, use the verified client path in

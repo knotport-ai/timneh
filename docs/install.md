@@ -249,19 +249,39 @@ Then [collect and read back a synthetic record](first-node.md).
 
 Paste this into your agent chat.
 
-> Install the Timneh skill from https://github.com/knotport-ai/timneh/tree/main/skill and use it to set up Timneh for me.
+> Read the Timneh skill at https://github.com/knotport-ai/timneh/tree/main/skill and use it to set up Timneh for me. Install the skill with Timneh's installer, not your own skill installer.
 
-For a directory-based client, copy the contents of the
-[skill folder](../skill/) recursively into a folder named `timneh` inside
-the client's skills directory. Confirm that `timneh/` contains `SKILL.md`,
-`LICENSE`, `playbooks/`, and `references/`. Reload the client's skill list
-if needed.
+An agent's own skill installer puts the skill only in that agent's folder,
+where your other agents and Timneh's updates do not reach it. Timneh's
+installer puts it where every agent finds it.
 
 ### Install the skill with the installer
 
-Pass `--skill codex`, `--skill claude` or `--skill all` to the installer to
-add the skill to those agents. Without `--skill` it goes to
-`~/.agents/skills/timneh`. To pack the skill yourself, run
+The installer keeps one copy of the skill in `~/.agents/skills/timneh`,
+which Codex reads. Claude Code reads only its own folder, so when Claude
+Code is installed the installer links `~/.claude/skills/timneh` to that
+copy (`$CLAUDE_CONFIG_DIR/skills/timneh` when that is set). Where a link
+cannot be made, as on Windows without Developer Mode, Claude Code gets a
+copy and the installer says so. `timneh node update` refreshes the one copy,
+leaves the link in place and links a Claude Code installed later, unless
+you removed its link. Pass `--skill claude` or `--skill all` to
+add the link even before Claude Code is installed, or `--skill codex` for
+the shared copy alone. An earlier copy in `~/.codex/skills/timneh` or
+`~/.claude/skills/timneh` moves to this layout.
+
+To install the skill without the installer, copy the contents of the
+[skill folder](../skill/) recursively to `~/.agents/skills/timneh`, confirm
+that it contains `SKILL.md`, `LICENSE`, `playbooks/` and `references/`, and
+link Claude Code to it:
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s ../../.agents/skills/timneh ~/.claude/skills/timneh
+```
+
+For another directory-based client, copy the folder into its skills
+directory as `timneh`, and reload the client's skill list if needed. To
+pack the skill yourself, run
 `python3 scripts/package_skill.py VERSION OUTPUT_DIRECTORY`. The same
 `skill/` folder always packs to the same bytes.
 

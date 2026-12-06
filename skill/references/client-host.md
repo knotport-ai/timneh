@@ -13,20 +13,28 @@ Confirm discovery through the intended client's skill list or a new host
 session. If the client lacks a supported skill mechanism, report that
 limit. If discovery cannot be checked, report it as unverified.
 
-Install into `$HOME/.agents/skills/timneh` by default. Check the actual
-client's skill list to verify discovery. When it needs its own copy:
+Install the skill with Timneh's own installer, not the client's built-in
+skill installer, which puts it only in that client's own folder, where
+other agents and Timneh's updates do not reach it. The native installer
+keeps one copy in `$HOME/.agents/skills/timneh`, which Codex reads, and
+links Claude Code's `$HOME/.claude/skills/timneh` to it when Claude Code is
+installed, or copies it where no link can be made. It moves a stock copy
+from an agent's own folder to that layout. If a sandbox keeps the installer
+from writing `$HOME/.agents/skills`, ask for that access; never install
+into one agent's folder instead. Check the actual client's skill list to
+verify discovery.
 
-- To install from the repository, select `skill/` and name the installed
-  skill `timneh`. For a directory-based client, copy the contents recursively
-  to `timneh/` in its verified skills directory. Keep the
-  [SKILL.md entry point](../SKILL.md) with `LICENSE`, `playbooks/` and
-  `references/` in that folder.
-- For a native release, use `--skill claude` for Claude Code and
-  `--skill codex` for an explicitly requested Codex-specific copy. For other
-  directory-based clients, use the included skill installer with the
-  absolute skills directory from the client's UI or configuration.
-  Verify discovery in the actual client. Keep other clients' configuration
-  and credentials out of the operation.
+- For a Claude Code installed later, `timneh node update` adds the link
+  unless one there was removed. Otherwise run the installer again or pass
+  it `--skill claude`.
+- Without the installer, copy the contents of `skill/` recursively to
+  `$HOME/.agents/skills/timneh`. Keep the [SKILL.md entry point](../SKILL.md)
+  with `LICENSE`, `playbooks/` and `references/` in that folder. For Claude
+  Code, link `$HOME/.claude/skills/timneh` to `../../.agents/skills/timneh`.
+- For another directory-based client, pass the absolute skills directory
+  from the client's UI or configuration to the native installer with
+  `--skills-dir`. Verify discovery in the actual client. Keep other
+  clients' configuration and credentials out of the operation.
 
 Prefer the actual client's loaded Timneh MCP binding after verifying its
 live `context_schema()` result as in [node-selection.md](../playbooks/node-selection.md). An on-disk entry
