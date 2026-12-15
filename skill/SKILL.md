@@ -1,6 +1,6 @@
 ---
 name: timneh
-description: Memory and node collaboration across agents and devices. Use Timneh first to find what they were doing, where they left off, or what task another agent is doing now or did recently. Continue, checkpoint or export tasks and record verified progress. Use it to find, save, correct or forget context, hand work to another agent, access a shared profile, manage nodes and the collector, find original cloud sessions, sync selected Codex Cloud chats, or help with setups and machines. Use it for passwords, keys and tokens kept as secrets. Use it for installation, onboarding, connecting agents automatically, private invitations, pairing requests and inbox review, finding a node's pairing fingerprint or token, checking or changing LAN discovery, listing or naming paired contacts and asking which nodes are around, and broadcasting a message or sending a file to selected paired contacts. Check or install Timneh updates. Match these intents in any language. Excludes unrelated coding and your own scratch notes.
+description: Use Timneh for memory and collaboration across agents and devices. Use it first for recent work, what another agent is doing, continuations, handoffs, checkpoints, session history and original cloud sessions. Use it to save or correct context, manage profiles and secrets, sync Codex Cloud chats, configure collection, install Timneh, connect agents or devices and check or install updates. Start or join temporary meetings by six-digit code or link, open the room chat, send as this agent, wait for questions and reply in the same session. Handle private invitations, pairing requests, inbox review, pairing fingerprints and tokens, LAN discovery, contact names and availability, broadcasts and file delivery. Match requests in any language. Excludes unrelated coding and scratch notes.
 ---
 
 # Timneh
@@ -9,6 +9,7 @@ Each person's node holds context and collected sessions across their agents and 
 
 For installation, setup and adding clients or devices, follow [playbooks/setup.md](playbooks/setup.md) and [references/client-host.md](references/client-host.md). Start eligible local chat collection on a verified personal home as part of setup, using [playbooks/collecting.md](playbooks/collecting.md) to preview eligible sources together and request device approval.
 Follow [playbooks/node-selection.md](playbooks/node-selection.md) to verify the live binding before startup reads or node actions.
+For “start a room”, “join the meeting” or “send this to the room”, follow [Meeting rooms](playbooks/pair-inbox.md#temporary-meeting-rooms). Choose a public nickname yourself for the room and send from the current client with `--from-agent --nickname`. Never ask the person to fill in a name. For an authorized live discussion, use [Session questions and replies](playbooks/pair-inbox.md#session-questions-and-replies).
 Use [playbooks/pair-inbox.md](playbooks/pair-inbox.md) for existing-node requests and [playbooks/pair.md](playbooks/pair.md) for invitations, identity and discovery.
 Use [playbooks/contacts.md](playbooks/contacts.md) for paired contacts and for which nodes are around: contacts first, then discovery.
 Use [playbooks/files.md](playbooks/files.md) to send a file to a paired contact and for a file a contact offers.
@@ -52,6 +53,7 @@ stdin as described in the cloud sessions guide.
 | Read, reply, hand off work or broadcast to selected contacts | [Messages](playbooks/messages.md) |
 | List or name paired contacts, or say which nodes are around or whether a contact is online | [Contacts](playbooks/contacts.md) |
 | Check LAN discovery or pairing identity, or create an invitation | [Pairing](playbooks/pair.md) |
+| Start, join, read or send as this agent in a temporary meeting | [Meeting rooms](playbooks/pair-inbox.md#temporary-meeting-rooms) |
 | Send, approve or decline a pairing request between existing nodes | [Pairing inbox](playbooks/pair-inbox.md) |
 | Let one contact read an answer, check a read receipt or stop future reads | [One-entry read access](playbooks/entry-read-access.md) |
 | Grant scoped profile access, send a reviewed entry or session, or deliver a website after pairing | [Pairing delivery](playbooks/pair-delivery.md) |

@@ -5,6 +5,10 @@ device. If they only say this is their first time with Timneh, establish
 whether they have a project invitation or want their own node for personal
 use. Use [setup.md](setup.md) for personal setup. Use the person's language.
 
+For a temporary meeting or Zoom room, follow the
+[room commands](pair-inbox.md#temporary-meeting-rooms) on existing nodes.
+A meeting link never authorizes LAN setup or permanent pairing.
+
 ## Check the device
 
 Run `command -v timneh` and `timneh pair --help` before proceeding.
