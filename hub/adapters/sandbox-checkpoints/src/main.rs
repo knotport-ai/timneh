@@ -228,14 +228,45 @@ impl Adapter for Checkpoints {
     }
 }
 
+// The separately installed archive engine owns final-output slots. Progress
+// notes and the adapter protocol never open those slots or read output bytes.
+fn output_handoff(
+    command: &OsStr,
+    args: impl Iterator<Item = OsString>,
+) -> Result<(), &'static str> {
+    let executable = std::env::var_os("TIMNEH_ARCHIVE_BINARY")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| {
+            let mut path = std::env::current_exe().ok()?;
+            path.set_file_name(format!("timneh-archive{}", std::env::consts::EXE_SUFFIX));
+            Some(path)
+        })
+        .ok_or("the optional Timneh archive engine is unavailable")?;
+    let status = std::process::Command::new(executable)
+        .arg(command)
+        .args(args)
+        .status()
+        .map_err(|_| "the optional Timneh archive engine is unavailable")?;
+    if !status.success() {
+        std::process::exit(status.code().unwrap_or(1));
+    }
+    Ok(())
+}
+
 fn main() {
-    let mut command = std::env::args_os().skip(1);
-    if command.next().as_deref() == Some(OsStr::new("record")) {
-        if let Err(message) = record(command) {
-            eprintln!("{message}");
-            std::process::exit(1)
-        }
-    } else {
-        timneh_adapter_kit::run(Checkpoints)
+    let mut args = std::env::args_os().skip(1);
+    let command = args.next();
+    let result = match command.as_deref().and_then(OsStr::to_str) {
+        Some("record") => record(args),
+        Some(
+            command @ ("begin-output" | "write-output" | "seal-output" | "archive-output"
+            | "pin-output" | "unpin-output"),
+        ) => output_handoff(OsStr::new(command), args),
+        _ => timneh_adapter_kit::run(Checkpoints),
+    };
+    if let Err(message) = result {
+        eprintln!("{message}");
+        std::process::exit(1);
     }
 }
